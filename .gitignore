@@ -54,3 +54,5 @@ build/ios/
 *.p8
 *.mobileprovision
 *.certSigningRequest
+config.bat
+node_modules
