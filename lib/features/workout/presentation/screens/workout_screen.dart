@@ -10,7 +10,6 @@ import '../../data/models/workout_model.dart';
 import '../widgets/workout_filters_bottom_sheet.dart';
 import 'workout_detail_screen.dart';
 
-
 export '../../data/models/workout_model.dart';
 
 class WorkoutScreen extends StatefulWidget {
@@ -123,14 +122,12 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
           ? FirebaseFirestore.instance.collection('videos').snapshots()
           : const Stream.empty(),
       builder: (context, snapshot) {
-
-        if (snapshot.connectionState == ConnectionState.waiting && !snapshot.hasData) {
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
           return const Scaffold(
             backgroundColor: AppColors.transparent,
             body: Center(
-              child: CircularProgressIndicator(
-                color: AppColors.wellnessBrown,
-              ),
+              child: CircularProgressIndicator(color: AppColors.wellnessBrown),
             ),
           );
         }
@@ -180,7 +177,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                             color: AppColors.white,
                             borderRadius: AppRadius.r16,
                             border: Border.all(
-                              color: AppColors.wellnessBrown.withValues(alpha: 0.1),
+                              color: AppColors.wellnessBrown.withValues(
+                                alpha: 0.1,
+                              ),
                               width: 1.0,
                             ),
                           ),
@@ -225,7 +224,9 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                             color: AppColors.white,
                             borderRadius: AppRadius.r16,
                             border: Border.all(
-                              color: AppColors.wellnessBrown.withValues(alpha: 0.1),
+                              color: AppColors.wellnessBrown.withValues(
+                                alpha: 0.1,
+                              ),
                               width: 1.0,
                             ),
                           ),
@@ -259,7 +260,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                   // Workouts List
                   Expanded(
                     child: StreamBuilder<bool>(
-                      stream: SubscriptionService.instance.streamHasPremiumAccess(),
+                      stream: SubscriptionService.instance
+                          .streamHasPremiumAccess(),
                       builder: (context, accessSnapshot) {
                         if (filteredWorkouts.isEmpty) {
                           return _buildEmptyState(allWorkouts.isEmpty);
@@ -281,13 +283,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   }
 
   Widget _buildCategoryScrollList() {
-    final categories = [
-      'For you',
-      'Yoga',
-      'Pilates',
-      'Strength',
-      'Mobility',
-    ];
+    final categories = ['For you', 'Yoga', 'Pilates', 'Strength', 'Mobility'];
 
     return SizedBox(
       height: 40,
@@ -368,10 +364,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     );
   }
 
-  Widget _buildListCard(
-    Workout workout, {
-    required bool hasPremiumAccess,
-  }) {
+  Widget _buildListCard(Workout workout, {required bool hasPremiumAccess}) {
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -400,7 +393,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
             children: [
               // 1. Full Bleed Image (Support Network & Asset)
               Positioned.fill(
-                child: (workout.imagePath.startsWith('http://') ||
+                child:
+                    (workout.imagePath.startsWith('http://') ||
                         workout.imagePath.startsWith('https://'))
                     ? Image.network(
                         workout.imagePath,
@@ -416,27 +410,32 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                         ),
                       )
                     : (workout.imagePath.isNotEmpty
-                        ? Image.asset(
-                            workout.imagePath,
-                            fit: BoxFit.cover,
-                            alignment: const Alignment(0.0, -0.2),
-                            errorBuilder: (context, error, stackTrace) => Container(
-                              color: AppColors.wellnessBrown.withValues(alpha: 0.2),
+                          ? Image.asset(
+                              workout.imagePath,
+                              fit: BoxFit.cover,
+                              alignment: const Alignment(0.0, -0.2),
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Container(
+                                    color: AppColors.wellnessBrown.withValues(
+                                      alpha: 0.2,
+                                    ),
+                                    child: const Icon(
+                                      Icons.movie_creation_outlined,
+                                      color: AppColors.wellnessBrown,
+                                      size: 36,
+                                    ),
+                                  ),
+                            )
+                          : Container(
+                              color: AppColors.wellnessBrown.withValues(
+                                alpha: 0.2,
+                              ),
                               child: const Icon(
                                 Icons.movie_creation_outlined,
                                 color: AppColors.wellnessBrown,
                                 size: 36,
                               ),
-                            ),
-                          )
-                        : Container(
-                            color: AppColors.wellnessBrown.withValues(alpha: 0.2),
-                            child: const Icon(
-                              Icons.movie_creation_outlined,
-                              color: AppColors.wellnessBrown,
-                              size: 36,
-                            ),
-                          )),
+                            )),
               ),
 
               if (workout.isPaid)
@@ -444,7 +443,10 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                   top: 10,
                   left: 10,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.wellnessBrown.withValues(alpha: 0.9),
                       borderRadius: BorderRadius.circular(8),
@@ -453,7 +455,11 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (!hasPremiumAccess) ...const [
-                          Icon(Icons.lock_rounded, color: Colors.white, size: 12),
+                          Icon(
+                            Icons.lock_rounded,
+                            color: Colors.white,
+                            size: 12,
+                          ),
                           SizedBox(width: 4),
                         ],
                         const Text(

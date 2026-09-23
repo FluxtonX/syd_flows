@@ -77,31 +77,37 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen> {
     // concurrently with the async access check.
     if (widget.workout.isPaid) {
       setState(() => _isCheckingAccess = true);
-      SubscriptionService.instance.streamHasPremiumAccess().first.then((
-        hasAccess,
-      ) {
-        if (!mounted) return;
-        if (!hasAccess) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => const SubscriptionScreen()),
-          );
-        } else {
-          // Access confirmed — now initialize video and controls
-          setState(() => _isCheckingAccess = false);
-          _initVideoControllers();
-          _restoreSavedPosition();
-          _startControlsTimer();
-        }
-      }).catchError((_) {
-        // On error, deny access safely
-        if (mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => const SubscriptionScreen()),
-          );
-        }
-      });
+      SubscriptionService.instance
+          .streamHasPremiumAccess()
+          .first
+          .then((hasAccess) {
+            if (!mounted) return;
+            if (!hasAccess) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const SubscriptionScreen(),
+                ),
+              );
+            } else {
+              // Access confirmed — now initialize video and controls
+              setState(() => _isCheckingAccess = false);
+              _initVideoControllers();
+              _restoreSavedPosition();
+              _startControlsTimer();
+            }
+          })
+          .catchError((_) {
+            // On error, deny access safely
+            if (mounted) {
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const SubscriptionScreen(),
+                ),
+              );
+            }
+          });
     } else {
       // Free workout — initialize immediately
       _initVideoControllers();
@@ -983,212 +989,205 @@ class _WorkoutPlayerScreenState extends State<WorkoutPlayerScreen> {
                 // there are no visible system bars, and SafeArea would add
                 // incorrect padding that pushes controls away from the edges.
                 child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20.0,
-                      vertical: 12.0,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        // Landscape Top Row
-                        Row(
-                          children: [
-                            _PlayerButton(
-                              onTap: () => _toggleOrientation(true),
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.4),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.arrow_back_rounded,
-                                  color: Colors.white,
-                                  size: 22,
-                                ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20.0,
+                    vertical: 12.0,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Landscape Top Row
+                      Row(
+                        children: [
+                          _PlayerButton(
+                            onTap: () => _toggleOrientation(true),
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.4),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.arrow_back_rounded,
+                                color: Colors.white,
+                                size: 22,
                               ),
                             ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Text(
-                                widget.workout.title,
-                                style: AppTextStyles.titleMedium.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              widget.workout.title,
+                              style: AppTextStyles.titleMedium.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          _PlayerButton(
+                            onTap: () => _toggleOrientation(true),
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.4),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.fullscreen_exit_rounded,
+                                color: Colors.white,
+                                size: 24,
                               ),
                             ),
-                            _PlayerButton(
-                              onTap: () => _toggleOrientation(true),
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.4),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.fullscreen_exit_rounded,
-                                  color: Colors.white,
-                                  size: 24,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
+                      ),
 
-                        // Landscape Center Controls Row
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // Rewind 10s
-                            _PlayerButton(
-                              onTap: _previousTrack,
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.4),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.replay_10_rounded,
-                                  color: Colors.white,
-                                  size: 32,
-                                ),
+                      // Landscape Center Controls Row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          // Rewind 10s
+                          _PlayerButton(
+                            onTap: _previousTrack,
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.4),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.replay_10_rounded,
+                                color: Colors.white,
+                                size: 32,
                               ),
                             ),
-                            const SizedBox(width: 40),
+                          ),
+                          const SizedBox(width: 40),
 
-                            // Play / Pause Center Button
-                            _PlayerButton(
-                              onTap: _togglePlayPause,
-                              scaleDown: 0.9,
-                              child: Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: AppColors.white,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.35,
-                                      ),
-                                      blurRadius: 16,
-                                    ),
-                                  ],
-                                ),
-                                child: Icon(
-                                  _isPlaying
-                                      ? Icons.pause_rounded
-                                      : Icons.play_arrow_rounded,
-                                  color: const Color(0xFF3B2413),
-                                  size: 38,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 40),
-
-                            // Forward 10s
-                            _PlayerButton(
-                              onTap: _nextTrack,
-                              child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.4),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.forward_10_rounded,
-                                  color: Colors.white,
-                                  size: 32,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        // Landscape Bottom Timeline & Duration Row
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SliderTheme(
-                              data: SliderTheme.of(context).copyWith(
-                                trackHeight: 3.5,
-                                thumbShape: const RoundSliderThumbShape(
-                                  enabledThumbRadius: 6.0,
-                                ),
-                                overlayShape: const RoundSliderOverlayShape(
-                                  overlayRadius: 12.0,
-                                ),
-                                activeTrackColor: const Color(0xFFEE8AA4),
-                                inactiveTrackColor: Colors.white.withValues(
-                                  alpha: 0.25,
-                                ),
-                                thumbColor: const Color(0xFFEE8AA4),
-                              ),
-                              child: Slider(
-                                value: _elapsedSeconds.toDouble().clamp(
-                                  0.0,
-                                  _totalSeconds.toDouble(),
-                                ),
-                                min: 0.0,
-                                max: _totalSeconds > 0
-                                    ? _totalSeconds.toDouble()
-                                    : 1.0,
-                                onChangeStart: (_) {
-                                  HapticFeedback.selectionClick();
-                                },
-                                onChanged: (value) {
-                                  setState(() {
-                                    _elapsedSeconds = value.toInt();
-                                  });
-                                },
-                                onChangeEnd: (value) {
-                                  HapticFeedback.selectionClick();
-                                  _seekTo(value.toInt());
-                                },
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16.0,
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    _formatDuration(_elapsedSeconds),
-                                    style: AppTextStyles.labelSmall.copyWith(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.9,
-                                      ),
-                                      fontSize: 12.0,
-                                    ),
-                                  ),
-                                  Text(
-                                    _formatDuration(_totalSeconds),
-                                    style: AppTextStyles.labelSmall.copyWith(
-                                      color: Colors.white.withValues(
-                                        alpha: 0.9,
-                                      ),
-                                      fontSize: 12.0,
-                                    ),
+                          // Play / Pause Center Button
+                          _PlayerButton(
+                            onTap: _togglePlayPause,
+                            scaleDown: 0.9,
+                            child: Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.35),
+                                    blurRadius: 16,
                                   ),
                                 ],
                               ),
+                              child: Icon(
+                                _isPlaying
+                                    ? Icons.pause_rounded
+                                    : Icons.play_arrow_rounded,
+                                color: const Color(0xFF3B2413),
+                                size: 38,
+                              ),
                             ),
-                          ],
-                        ),
-                      ],
-                    ),
+                          ),
+                          const SizedBox(width: 40),
+
+                          // Forward 10s
+                          _PlayerButton(
+                            onTap: _nextTrack,
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.4),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.forward_10_rounded,
+                                color: Colors.white,
+                                size: 32,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      // Landscape Bottom Timeline & Duration Row
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SliderTheme(
+                            data: SliderTheme.of(context).copyWith(
+                              trackHeight: 3.5,
+                              thumbShape: const RoundSliderThumbShape(
+                                enabledThumbRadius: 6.0,
+                              ),
+                              overlayShape: const RoundSliderOverlayShape(
+                                overlayRadius: 12.0,
+                              ),
+                              activeTrackColor: const Color(0xFFEE8AA4),
+                              inactiveTrackColor: Colors.white.withValues(
+                                alpha: 0.25,
+                              ),
+                              thumbColor: const Color(0xFFEE8AA4),
+                            ),
+                            child: Slider(
+                              value: _elapsedSeconds.toDouble().clamp(
+                                0.0,
+                                _totalSeconds.toDouble(),
+                              ),
+                              min: 0.0,
+                              max: _totalSeconds > 0
+                                  ? _totalSeconds.toDouble()
+                                  : 1.0,
+                              onChangeStart: (_) {
+                                HapticFeedback.selectionClick();
+                              },
+                              onChanged: (value) {
+                                setState(() {
+                                  _elapsedSeconds = value.toInt();
+                                });
+                              },
+                              onChangeEnd: (value) {
+                                HapticFeedback.selectionClick();
+                                _seekTo(value.toInt());
+                              },
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16.0,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(
+                                  _formatDuration(_elapsedSeconds),
+                                  style: AppTextStyles.labelSmall.copyWith(
+                                    color: Colors.white.withValues(alpha: 0.9),
+                                    fontSize: 12.0,
+                                  ),
+                                ),
+                                Text(
+                                  _formatDuration(_totalSeconds),
+                                  style: AppTextStyles.labelSmall.copyWith(
+                                    color: Colors.white.withValues(alpha: 0.9),
+                                    fontSize: 12.0,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
     );
   }
 }

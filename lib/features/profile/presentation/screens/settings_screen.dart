@@ -11,6 +11,7 @@ import '../../../cycle/presentation/widgets/cycle_provider.dart';
 import 'about_screen.dart';
 import 'edit_profile_screen.dart';
 import 'terms_of_service_screen.dart';
+import 'privacy_policy_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -25,7 +26,94 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _isExporting = false;
   int _selectedBottomTab = 4; // Profile tab
 
-  Future<void> _exportCycleData() async {
+  Future<void> _deleteAccount() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete account?'),
+        content: const Text(
+          'This permanently deletes your profile, workout history, saved items, notifications, and account data. This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete account'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await AuthService.instance.deleteCurrentAccount();
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil('/auth', (_) => false);
+    } catch (error) {
+      if (!mounted) return;
+      final message = error.toString().contains('requires-recent-login')
+          ? 'For security, please log out, sign in again, and retry account deletion.'
+          : 'We could not delete your account. Please try again.';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: AppColors.wellnessPinkText,
+        ),
+      );
+    }
+  }
+
+  
+  Future<void> _clearCycleData() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Clear Cycle Data?'),
+        content: const Text(
+          'This will permanently delete all your logged periods, flows, and symptoms from Firebase. This action cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(
+              'Clear Data',
+              style: TextStyle(color: AppColors.wellnessPinkText),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    try {
+      final cycleNotifier = CycleProvider.ofNullable(context);
+      await cycleNotifier?.clearAllData();
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('All cycle data cleared successfully.'),
+          backgroundColor: AppColors.wellnessBrown,
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Failed to clear cycle data. Please try again.'),
+          backgroundColor: AppColors.wellnessPinkText,
+        ),
+      );
+    }
+  }
+
+Future<void> _exportCycleData() async {
     final user = AuthService.instance.currentUser;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -113,10 +201,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   borderRadius: BorderRadius.circular(12.0),
                 ),
               ),
-              child: const Text(
-                'Done',
-                style: TextStyle(color: Colors.white),
-              ),
+              child: const Text('Done', style: TextStyle(color: Colors.white)),
             ),
           ],
         ),
@@ -155,7 +240,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         body: SafeArea(
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 12.0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -172,7 +260,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           borderRadius: BorderRadius.circular(12.0),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.wellnessBrown.withValues(alpha: 0.05),
+                              color: AppColors.wellnessBrown.withValues(
+                                alpha: 0.05,
+                              ),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -237,6 +327,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             : 'Export Cycle Data (CSV)',
                         onTap: _isExporting ? () {} : _exportCycleData,
                       ),
+                      Divider(
+                        color: AppColors.wellnessBrown.withValues(alpha: 0.06),
+                        height: 1.0,
+                        indent: 16.0,
+                        endIndent: 16.0,
+                      ),
+                      _buildNavigationRow(
+                        title: 'Clear Cycle Data',
+                        onTap: _clearCycleData,
+                      ),
+
                     ],
                   ),
                 ),
@@ -326,7 +427,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => const TermsOfServiceScreen(),
+                              builder: (context) =>
+                                  const TermsOfServiceScreen(),
                             ),
                           );
                         },
@@ -337,10 +439,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         indent: 16.0,
                         endIndent: 16.0,
                       ),
-                      _buildTextRow(
-                        title: 'Version',
-                        value: '1.0.0',
+                      _buildNavigationRow(
+                        title: 'Privacy Policy',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const PrivacyPolicyScreen(),
+                            ),
+                          );
+                        },
                       ),
+                      Divider(
+                        color: AppColors.wellnessBrown.withValues(alpha: 0.06),
+                        height: 1.0,
+                        indent: 16.0,
+                        endIndent: 16.0,
+                      ),
+                      _buildTextRow(title: 'Version', value: '1.0.0'),
                     ],
                   ),
                 ),
@@ -348,23 +464,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
                 // 3. Delete Account Card matching Figma
                 GestureDetector(
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Account deletion is locked for security.'),
-                        backgroundColor: AppColors.wellnessPinkText,
-                        duration: Duration(seconds: 2),
-                      ),
-                    );
-                  },
+                  onTap: _deleteAccount,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 18.0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20.0,
+                      vertical: 18.0,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.white,
                       borderRadius: BorderRadius.circular(16.0),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.wellnessBrown.withValues(alpha: 0.03),
+                          color: AppColors.wellnessBrown.withValues(
+                            alpha: 0.03,
+                          ),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -466,10 +579,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildTextRow({
-    required String title,
-    required String value,
-  }) {
+  Widget _buildTextRow({required String title, required String value}) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
       child: Row(

@@ -20,6 +20,9 @@ class CycleService {
   ///
   /// [isPeriodStart] marks this day as the confirmed start of a new period.
   /// When true, a separate PeriodRecord is ALSO written to the periods subcollection.
+  ///
+  /// [isPeriodEnd] marks this day as the confirmed end of the active period.
+  /// When true, the matching PeriodRecord's endDate is updated in Firestore.
   Future<void> saveDailyLog({
     required String uid,
     required String dateKey,
@@ -54,16 +57,77 @@ class CycleService {
       );
 
       // When a period start is confirmed, also write to the periods subcollection.
-      // When unselected (isPeriodStart is false), delete the record from periods subcollection.
+      // When unselected (isPeriodStart is false AND not isPeriodEnd), delete it.
       if (isPeriodStart) {
         final periodDate = DateTime.tryParse(dateKey) ?? DateTime.now();
         await savePeriodRecord(uid: uid, startDate: periodDate);
-      } else {
+      } else if (!isPeriodEnd) {
+        // Only delete the period record when toggling OFF a period start.
+        // isPeriodEnd just updates the existing record, doesn't delete it.
         await deletePeriodRecord(uid: uid, dateKey: dateKey);
+      }
+
+      // When period end is confirmed via the log sheet, update the most recent
+      // PeriodRecord's endDate field in Firestore.
+      if (isPeriodEnd) {
+        final endDate = DateTime.tryParse(dateKey);
+        if (endDate != null) {
+          await _writePeriodEndToRecord(uid: uid, endDate: endDate);
+        }
       }
     } catch (e) {
       Helpers.log('Error saving cycle log to Firestore: $e');
       rethrow;
+    }
+  }
+
+  /// Finds the most recent PeriodRecord that starts before or on [endDate]
+  /// and writes the [endDate] to it (only if no endDate is already recorded).
+  Future<void> _writePeriodEndToRecord({
+    required String uid,
+    required DateTime endDate,
+  }) async {
+    try {
+      final endNorm = DateTime(endDate.year, endDate.month, endDate.day);
+      final endKey = formatDateKey(endNorm.year, endNorm.month, endNorm.day);
+
+      final snapshot = await _db
+          .collection('users')
+          .doc(uid)
+          .collection('periods')
+          .orderBy('startDate', descending: true)
+          .get();
+
+      for (final doc in snapshot.docs) {
+        final startDateStr = doc.data()['startDate'] as String?;
+        if (startDateStr == null) continue;
+        final startDate = DateTime.tryParse(startDateStr);
+        if (startDate == null) continue;
+        final startNorm = DateTime(
+          startDate.year,
+          startDate.month,
+          startDate.day,
+        );
+
+        if (!startNorm.isAfter(endNorm)) {
+          final existingEnd = doc.data()['endDate'] as String?;
+          if (existingEnd == null || existingEnd.isEmpty) {
+            final duration = endNorm.difference(startNorm).inDays + 1;
+            await doc.reference.set({
+              'endDate': endKey,
+              'duration': duration,
+              'updatedAt': FieldValue.serverTimestamp(),
+            }, SetOptions(merge: true));
+            Helpers.log(
+              'Updated period end: $startDateStr → $endKey (${duration}d, User: $uid)',
+            );
+          }
+          break;
+        }
+      }
+    } catch (e) {
+      Helpers.log('Error writing period end to record: $e');
+      // Non-fatal
     }
   }
 
@@ -124,6 +188,40 @@ class CycleService {
       Helpers.log('Error saving period record: $e');
       // Non-fatal
     }
+  }
+
+  /// Records the user-confirmed final day of an existing period without
+  /// changing its start-date document ID or creating a new cycle anchor.
+  Future<void> savePeriodEnd({
+    required String uid,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    final start = DateTime(startDate.year, startDate.month, startDate.day);
+    final end = DateTime(endDate.year, endDate.month, endDate.day);
+    if (end.isBefore(start)) {
+      throw ArgumentError.value(
+        endDate,
+        'endDate',
+        'Cannot be before startDate',
+      );
+    }
+
+    final startKey = formatDateKey(start.year, start.month, start.day);
+    final endKey = formatDateKey(end.year, end.month, end.day);
+    final duration = end.difference(start).inDays + 1;
+
+    await _db
+        .collection('users')
+        .doc(uid)
+        .collection('periods')
+        .doc(startKey)
+        .set({
+          'startDate': startKey,
+          'endDate': endKey,
+          'duration': duration,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
   }
 
   /// Streams the user's confirmed period records in descending chronological order.
@@ -253,4 +351,33 @@ class CycleService {
       return {};
     }
   }
+
+  /// Permanently deletes all cycle logs and periods for a user.
+  Future<void> clearAllCycleData({required String uid}) async {
+    try {
+      final userRef = _db.collection('users').doc(uid);
+      
+      // Delete all cycle_logs
+      final logsSnapshot = await userRef.collection('cycle_logs').get();
+      final logsBatch = _db.batch();
+      for (var doc in logsSnapshot.docs) {
+        logsBatch.delete(doc.reference);
+      }
+      await logsBatch.commit();
+      
+      // Delete all periods
+      final periodsSnapshot = await userRef.collection('periods').get();
+      final periodsBatch = _db.batch();
+      for (var doc in periodsSnapshot.docs) {
+        periodsBatch.delete(doc.reference);
+      }
+      await periodsBatch.commit();
+      
+      Helpers.log('Successfully cleared all cycle data for User: $uid');
+    } catch (e) {
+      Helpers.log('Error clearing cycle data: $e');
+      rethrow;
+    }
+  }
+
 }

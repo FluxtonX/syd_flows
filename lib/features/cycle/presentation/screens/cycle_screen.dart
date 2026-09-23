@@ -9,10 +9,8 @@ import '../../../../core/widgets/app_success_banner.dart';
 import '../viewmodels/cycle_view_model.dart';
 import '../widgets/cycle_provider.dart';
 import '../../../../core/services/auth_service.dart';
-import '../../../../core/services/cycle_service.dart';
 import '../../../../core/services/export_service.dart';
 import '../../data/models/cycle_types.dart';
-
 
 // CyclePhase and DayJournal are now imported from cycle_types.dart
 
@@ -37,8 +35,6 @@ class _CycleScreenState extends State<CycleScreen> {
     _viewModel.dispose();
     super.dispose();
   }
-
-
 
   /// Returns the phase for [day] in the current calendar month using CycleCalculator.
   CyclePhase _getDayPhase(int day) {
@@ -65,11 +61,7 @@ class _CycleScreenState extends State<CycleScreen> {
     const spottingSelectedColor = Color(0xFFD32F2F); // Active Red Accent
     final dropColor = AppColors.white;
     final dropShadows = const [
-      Shadow(
-        color: Colors.black38,
-        blurRadius: 2.0,
-        offset: Offset(0, 0.5),
-      ),
+      Shadow(color: Colors.black38, blurRadius: 2.0, offset: Offset(0, 0.5)),
     ];
 
     switch (flow.toLowerCase()) {
@@ -231,12 +223,11 @@ class _CycleScreenState extends State<CycleScreen> {
           top: Radius.circular(AppRadius.xxl),
         ),
       ),
-      builder: (context) =>
-          _LogTodayBottomSheet(
-            initialJournal: initialJournal,
-            title: title,
-            isToday: isToday,
-          ),
+      builder: (context) => _LogTodayBottomSheet(
+        initialJournal: initialJournal,
+        title: title,
+        isToday: isToday,
+      ),
     );
 
     if (result != null) {
@@ -300,11 +291,8 @@ class _CycleScreenState extends State<CycleScreen> {
                         _buildActivePeriodBanner(
                           cycleNotifier?.currentStatus ?? CycleStatus.empty,
                         ),
-                        _buildNewPeriodBanner(),
-                        _buildCalendarCard(
-                          calendarDays,
-                          selectedDay,
-                        ),
+
+                        _buildCalendarCard(calendarDays, selectedDay),
                         AppSpacing.h24,
                         _buildSelectedDayDetailCard(
                           selectedDay,
@@ -523,9 +511,7 @@ class _CycleScreenState extends State<CycleScreen> {
                                 setModalState(() => isExporting = true);
 
                                 try {
-                                  final notifier = CycleProvider.of(
-                                    context,
-                                  );
+                                  final notifier = CycleProvider.of(context);
                                   final result = await ExportService.instance
                                       .exportCycleLogsCsv(
                                         uid: uid,
@@ -538,9 +524,7 @@ class _CycleScreenState extends State<CycleScreen> {
                                     if (modalContext.mounted) {
                                       Navigator.pop(modalContext);
                                     }
-                                    ScaffoldMessenger.of(
-                                      context,
-                                    ).showSnackBar(
+                                    ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
                                           'Exported ${result.recordCount} cycle records (${selectedRange.label}) to CSV 📄',
@@ -553,9 +537,7 @@ class _CycleScreenState extends State<CycleScreen> {
                                 } catch (e) {
                                   setModalState(() => isExporting = false);
                                   if (mounted) {
-                                    ScaffoldMessenger.of(
-                                      context,
-                                    ).showSnackBar(
+                                    ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text('Export failed: $e'),
                                         backgroundColor: Colors.redAccent,
@@ -606,345 +588,6 @@ class _CycleScreenState extends State<CycleScreen> {
   }
 
   /// Prompts user with a calendar DatePicker to select the exact period end date.
-  Future<void> _stopPeriodWithDatePicker() async {
-    final now = DateTime.now();
-    final todayDate = DateTime(now.year, now.month, now.day);
-    final cycleNotifier = CycleProvider.ofNullable(context);
-    final periodStart =
-        cycleNotifier?.currentStatus.periodStartDate ?? todayDate;
-
-    final firstDate = periodStart.isAfter(todayDate) ? todayDate : periodStart;
-
-    final DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: todayDate,
-      firstDate: firstDate,
-      lastDate: todayDate,
-      helpText: 'Select Period End Date',
-      confirmText: 'Confirm End Date',
-      cancelText: 'Cancel',
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
-              primary: AppColors.wellnessBrown,
-              onPrimary: AppColors.white,
-              onSurface: AppColors.wellnessBrown,
-              surface: const Color(0xFFFBF7F2),
-              onSurfaceVariant: AppColors.wellnessGray,
-              outline: AppColors.wellnessBrown.withValues(alpha: 0.2),
-            ),
-            datePickerTheme: DatePickerThemeData(
-              backgroundColor: const Color(0xFFFBF7F2),
-              headerBackgroundColor: AppColors.wellnessBrown,
-              headerForegroundColor: AppColors.white,
-              headerHeadlineStyle: AppTextStyles.headlineLarge.copyWith(
-                color: AppColors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 28,
-              ),
-              headerHelpStyle: AppTextStyles.labelMedium.copyWith(
-                color: AppColors.white.withValues(alpha: 0.85),
-                letterSpacing: 0.8,
-              ),
-              dayStyle: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.wellnessBrown,
-                fontWeight: FontWeight.w500,
-              ),
-              weekdayStyle: AppTextStyles.labelSmall.copyWith(
-                color: AppColors.wellnessGray,
-                fontWeight: FontWeight.w600,
-              ),
-              yearStyle: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.wellnessBrown,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: AppRadius.r24,
-              ),
-              dayShape: WidgetStateProperty.all(
-                RoundedRectangleBorder(borderRadius: AppRadius.r8),
-              ),
-              todayBorder: BorderSide(
-                color: AppColors.wellnessBrown,
-                width: 1.5,
-              ),
-              todayForegroundColor: WidgetStateProperty.all(
-                AppColors.wellnessBrown,
-              ),
-              dayForegroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected)) return AppColors.white;
-                if (states.contains(WidgetState.disabled)) {
-                  return AppColors.wellnessGray.withValues(alpha: 0.35);
-                }
-                return AppColors.wellnessBrown;
-              }),
-              dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected)) {
-                  return AppColors.wellnessBrown;
-                }
-                return AppColors.transparent;
-              }),
-              dividerColor: AppColors.wellnessBrown.withValues(alpha: 0.12),
-              surfaceTintColor: AppColors.transparent,
-              shadowColor: AppColors.wellnessBrown.withValues(alpha: 0.15),
-              elevation: 12,
-            ),
-            textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.wellnessBrown,
-                textStyle: AppTextStyles.labelLarge.copyWith(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.m,
-                  vertical: AppSpacing.s,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: AppRadius.r12,
-                ),
-              ),
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (pickedDate == null) return;
-
-    final pickedDateNorm =
-        DateTime(pickedDate.year, pickedDate.month, pickedDate.day);
-    final String y = pickedDateNorm.year.toString();
-    final String m = pickedDateNorm.month.toString().padLeft(2, '0');
-    final String d = pickedDateNorm.day.toString().padLeft(2, '0');
-    final String dateKey = '$y-$m-$d';
-
-    if (pickedDateNorm.year == _viewModel.currentYear &&
-        pickedDateNorm.month == _viewModel.currentMonth) {
-      final targetDay = pickedDateNorm.day;
-      final currentJournal = _viewModel.journalEntries[targetDay] ??
-          DayJournal(moods: [], symptoms: [], energy: 0.6, notes: '');
-
-      final updatedJournal = DayJournal(
-        flow: 'none',
-        moods: currentJournal.moods,
-        symptoms: currentJournal.symptoms,
-        energy: currentJournal.energy,
-        notes: currentJournal.notes,
-        isPeriodStart: false,
-        isPeriodEnd: true,
-      );
-
-      await _viewModel.saveLog(targetDay, updatedJournal);
-    } else {
-      final uid = AuthService.instance.currentUser?.uid;
-      if (uid != null) {
-        final updatedJournal = DayJournal(
-          flow: 'none',
-          moods: [],
-          symptoms: [],
-          energy: 0.6,
-          notes: '',
-          isPeriodStart: false,
-          isPeriodEnd: true,
-        );
-
-        await CycleService.instance.saveDailyLog(
-          uid: uid,
-          dateKey: dateKey,
-          journal: updatedJournal,
-          isPeriodEnd: true,
-        );
-        cycleNotifier?.refresh();
-      }
-    }
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Period marked as stopped on ${pickedDateNorm.day}/${pickedDateNorm.month}/${pickedDateNorm.year}! 🌸',
-          ),
-          duration: const Duration(seconds: 3),
-          backgroundColor: AppColors.wellnessBrown,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
-
-  /// Prompts user with a calendar DatePicker to select the exact period start date.
-  Future<void> _startNewPeriodWithDatePicker() async {
-    final now = DateTime.now();
-    final todayDate = DateTime(now.year, now.month, now.day);
-
-    final DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: todayDate,
-      firstDate: todayDate.subtract(const Duration(days: 90)),
-      lastDate: todayDate,
-      helpText: 'Select Period Start Date',
-      confirmText: 'Start Period',
-      cancelText: 'Cancel',
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme.light(
-              primary: AppColors.phaseMenstrual,
-              onPrimary: AppColors.white,
-              onSurface: AppColors.wellnessBrown,
-              surface: const Color(0xFFFBF7F2),
-              onSurfaceVariant: AppColors.wellnessGray,
-              outline: AppColors.phaseMenstrual.withValues(alpha: 0.2),
-            ),
-            datePickerTheme: DatePickerThemeData(
-              backgroundColor: const Color(0xFFFBF7F2),
-              headerBackgroundColor: AppColors.phaseMenstrual,
-              headerForegroundColor: AppColors.white,
-              headerHeadlineStyle: AppTextStyles.headlineLarge.copyWith(
-                color: AppColors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 28,
-              ),
-              headerHelpStyle: AppTextStyles.labelMedium.copyWith(
-                color: AppColors.white.withValues(alpha: 0.85),
-                letterSpacing: 0.8,
-              ),
-              dayStyle: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.wellnessBrown,
-                fontWeight: FontWeight.w500,
-              ),
-              weekdayStyle: AppTextStyles.labelSmall.copyWith(
-                color: AppColors.wellnessGray,
-                fontWeight: FontWeight.w600,
-              ),
-              yearStyle: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.wellnessBrown,
-              ),
-              shape: RoundedRectangleBorder(
-                borderRadius: AppRadius.r24,
-              ),
-              dayShape: WidgetStateProperty.all(
-                RoundedRectangleBorder(borderRadius: AppRadius.r8),
-              ),
-              todayBorder: BorderSide(
-                color: AppColors.phaseMenstrual,
-                width: 1.5,
-              ),
-              todayForegroundColor: WidgetStateProperty.all(
-                AppColors.phaseMenstrual,
-              ),
-              dayForegroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected)) return AppColors.white;
-                if (states.contains(WidgetState.disabled)) {
-                  return AppColors.wellnessGray.withValues(alpha: 0.35);
-                }
-                return AppColors.wellnessBrown;
-              }),
-              dayBackgroundColor: WidgetStateProperty.resolveWith((states) {
-                if (states.contains(WidgetState.selected)) {
-                  return AppColors.phaseMenstrual;
-                }
-                return AppColors.transparent;
-              }),
-              dividerColor: AppColors.phaseMenstrual.withValues(alpha: 0.15),
-              surfaceTintColor: AppColors.transparent,
-              shadowColor: AppColors.wellnessBrown.withValues(alpha: 0.15),
-              elevation: 12,
-            ),
-            textButtonTheme: TextButtonThemeData(
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.phaseMenstrual,
-                textStyle: AppTextStyles.labelLarge.copyWith(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 14,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.m,
-                  vertical: AppSpacing.s,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: AppRadius.r12,
-                ),
-              ),
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
-
-    if (pickedDate == null) return;
-
-    final pickedDateNorm =
-        DateTime(pickedDate.year, pickedDate.month, pickedDate.day);
-    final String y = pickedDateNorm.year.toString();
-    final String m = pickedDateNorm.month.toString().padLeft(2, '0');
-    final String d = pickedDateNorm.day.toString().padLeft(2, '0');
-    final String dateKey = '$y-$m-$d';
-
-    if (pickedDateNorm.year == _viewModel.currentYear &&
-        pickedDateNorm.month == _viewModel.currentMonth) {
-      final targetDay = pickedDateNorm.day;
-      final currentJournal = _viewModel.journalEntries[targetDay] ??
-          DayJournal(moods: [], symptoms: [], energy: 0.6, notes: '');
-
-      final updatedJournal = DayJournal(
-        flow: currentJournal.flow ?? 'medium',
-        moods: currentJournal.moods,
-        symptoms: currentJournal.symptoms,
-        energy: currentJournal.energy,
-        notes: currentJournal.notes,
-        isPeriodStart: true,
-        isPeriodEnd: false,
-      );
-
-      await _viewModel.saveLog(targetDay, updatedJournal);
-      if (mounted) {
-        CycleProvider.ofNullable(context)?.refresh();
-      }
-    } else {
-      final uid = AuthService.instance.currentUser?.uid;
-      if (uid != null) {
-        final updatedJournal = DayJournal(
-          flow: 'medium',
-          moods: [],
-          symptoms: [],
-          energy: 0.6,
-          notes: '',
-          isPeriodStart: true,
-          isPeriodEnd: false,
-        );
-
-        await CycleService.instance.saveDailyLog(
-          uid: uid,
-          dateKey: dateKey,
-          journal: updatedJournal,
-          isPeriodStart: true,
-        );
-
-        if (mounted) {
-          CycleProvider.ofNullable(context)?.refresh();
-        }
-      }
-    }
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'New period started on ${pickedDateNorm.day}/${pickedDateNorm.month}/${pickedDateNorm.year}! 🌸',
-          ),
-          duration: const Duration(seconds: 3),
-          backgroundColor: AppColors.wellnessBrown,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-    }
-  }
 
   Widget _buildActivePeriodBanner(CycleStatus currentStatus) {
     // Use the authoritative hasActivePeriod getter instead of the raw phase.
@@ -1010,7 +653,7 @@ class _CycleScreenState extends State<CycleScreen> {
                 ),
                 const SizedBox(height: 2.0),
                 Text(
-                  'Period predicted/active. Tap to stop cycle when flow ends.',
+                  'Period active. Tap here or "+ Log today" to stop when flow ends.',
                   style: AppTextStyles.bodyMedium.copyWith(
                     color: AppColors.wellnessGray,
                     fontSize: 11.5,
@@ -1021,7 +664,7 @@ class _CycleScreenState extends State<CycleScreen> {
           ),
           const SizedBox(width: 10.0),
           GestureDetector(
-            onTap: _stopPeriodWithDatePicker,
+            onTap: () => _showLogSheet(),
             child: Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: 14.0,
@@ -1049,137 +692,6 @@ class _CycleScreenState extends State<CycleScreen> {
                   const SizedBox(width: 5.0),
                   Text(
                     'Stop Period',
-                    style: AppTextStyles.labelMedium.copyWith(
-                      color: AppColors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12.0,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Shows a "Period started today?" card when there is NO active period.
-  ///
-  /// Visibility rules (ALL must be true):
-  ///   • [hasActivePeriod] is false (no ongoing confirmed period)
-  ///   • The user has at least one prior confirmed cycle anchor
-  ///     (avoids showing on fresh accounts before onboarding data propagates)
-  ///
-  /// Tapping "Period Started" calls [_startNewPeriodToday], which writes the
-  /// new anchor and lets CycleStateNotifier immediately recompute everything.
-  Widget _buildNewPeriodBanner() {
-    final cycleNotifier = CycleProvider.ofNullable(context);
-    if (cycleNotifier == null) return const SizedBox.shrink();
-
-    // Only show when period is NOT currently active
-    if (cycleNotifier.hasActivePeriod) return const SizedBox.shrink();
-
-    // Only show after at least one confirmed cycle exists
-    // (ensures onboarding data has propagated; avoids confusing brand-new users)
-    if (cycleNotifier.currentStatus.phase == CyclePhase.unknown) {
-      return const SizedBox.shrink();
-    }
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.m),
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            AppColors.phaseFollicular.withValues(alpha: 0.10),
-            AppColors.wellnessBeige.withValues(alpha: 0.20),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: AppRadius.r16,
-        border: Border.all(
-          color: AppColors.wellnessBrown.withValues(alpha: 0.15),
-          width: 1.2,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.wellnessBrown.withValues(alpha: 0.05),
-            blurRadius: 12.0,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(10.0),
-            decoration: BoxDecoration(
-              color: AppColors.wellnessBrown.withValues(alpha: 0.10),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.water_drop_outlined,
-              color: AppColors.wellnessBrown,
-              size: 22.0,
-            ),
-          ),
-          const SizedBox(width: 12.0),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Did your period start today?',
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: AppColors.wellnessBrown,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13.5,
-                  ),
-                ),
-                const SizedBox(height: 2.0),
-                Text(
-                  'Tap to set today as your new Cycle Day 1.',
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: AppColors.wellnessGray,
-                    fontSize: 11.5,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10.0),
-          GestureDetector(
-            onTap: _startNewPeriodWithDatePicker,
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14.0,
-                vertical: 8.0,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.wellnessBrown,
-                borderRadius: AppRadius.r12,
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.wellnessBrown.withValues(alpha: 0.30),
-                    blurRadius: 8.0,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.play_circle_rounded,
-                    color: AppColors.white,
-                    size: 15.0,
-                  ),
-                  const SizedBox(width: 5.0),
-                  Text(
-                    'Start',
                     style: AppTextStyles.labelMedium.copyWith(
                       color: AppColors.white,
                       fontWeight: FontWeight.bold,
@@ -1306,10 +818,7 @@ class _CycleScreenState extends State<CycleScreen> {
   }
 
   // --- Calendar Card ---
-  Widget _buildCalendarCard(
-    List<int> calendarDays,
-    int selectedDay,
-  ) {
+  Widget _buildCalendarCard(List<int> calendarDays, int selectedDay) {
     final journalEntries = _viewModel.journalEntries;
 
     return GestureDetector(
@@ -1486,7 +995,10 @@ class _CycleScreenState extends State<CycleScreen> {
                             Text(
                               '$day',
                               style: AppTextStyles.bodyMedium.copyWith(
-                                color: _getDayStateTextColor(dayState, isSelected),
+                                color: _getDayStateTextColor(
+                                  dayState,
+                                  isSelected,
+                                ),
                                 fontWeight: isSelected
                                     ? FontWeight.bold
                                     : FontWeight.w600,
@@ -1512,10 +1024,26 @@ class _CycleScreenState extends State<CycleScreen> {
               spacing: 10.0,
               runSpacing: 8.0,
               children: [
-                _buildLegendItem(AppColors.phaseMenstrual, 'Menstrual', isSolid: true),
-                _buildLegendItem(AppColors.phaseFollicular, 'Follicular', isSolid: true),
-                _buildLegendItem(AppColors.phaseOvulation, 'Ovulation', isSolid: true),
-                _buildLegendItem(AppColors.phaseLuteal, 'Luteal', isSolid: true),
+                _buildLegendItem(
+                  AppColors.phaseMenstrual,
+                  'Menstrual',
+                  isSolid: true,
+                ),
+                _buildLegendItem(
+                  AppColors.phaseFollicular,
+                  'Follicular',
+                  isSolid: true,
+                ),
+                _buildLegendItem(
+                  AppColors.phaseOvulation,
+                  'Ovulation',
+                  isSolid: true,
+                ),
+                _buildLegendItem(
+                  AppColors.phaseLuteal,
+                  'Luteal',
+                  isSolid: true,
+                ),
               ],
             ),
           ],
@@ -1524,7 +1052,10 @@ class _CycleScreenState extends State<CycleScreen> {
     );
   }
 
-  BoxDecoration _getDayStateDecoration(CalendarDayState dayState, bool isSelected) {
+  BoxDecoration _getDayStateDecoration(
+    CalendarDayState dayState,
+    bool isSelected,
+  ) {
     Color backgroundColor;
     Border? border;
 
@@ -1549,10 +1080,7 @@ class _CycleScreenState extends State<CycleScreen> {
     }
 
     if (isSelected) {
-      border = Border.all(
-        color: AppColors.wellnessBrown,
-        width: 2.5,
-      );
+      border = Border.all(color: AppColors.wellnessBrown, width: 2.5);
     }
 
     return BoxDecoration(
@@ -1715,7 +1243,9 @@ class _CycleScreenState extends State<CycleScreen> {
   Widget _buildPredictionsCard() {
     // Use CycleStateNotifier for accurate predictions
     final cycleNotifier = CycleProvider.ofNullable(context);
-    final predictions = cycleNotifier?.currentStatus.predictions ?? CycleStatus.empty.predictions;
+    final predictions =
+        cycleNotifier?.currentStatus.predictions ??
+        CycleStatus.empty.predictions;
 
     String nextPeriodText;
     String fertileText;
@@ -1917,6 +1447,201 @@ class _LogTodayBottomSheetState extends State<_LogTodayBottomSheet> {
         _selectedSymptoms.add(symptom);
       }
     });
+  }
+
+  Widget _buildPeriodToggleRow() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Period Started toggle
+        GestureDetector(
+          onTap: () {
+            setState(() {
+              _isPeriodStart = !_isPeriodStart;
+              if (_isPeriodStart) {
+                _isPeriodEnd = false; // mutually exclusive
+                // Auto-select medium flow if none set
+                if (_selectedFlow == null ||
+                    _selectedFlow!.isEmpty ||
+                    _selectedFlow == 'none') {
+                  _selectedFlow = 'medium';
+                }
+              }
+            });
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14.0,
+              vertical: 12.0,
+            ),
+            decoration: BoxDecoration(
+              color: _isPeriodStart
+                  ? AppColors.phaseMenstrual.withValues(alpha: 0.10)
+                  : AppColors.white,
+              borderRadius: AppRadius.r12,
+              border: Border.all(
+                color: _isPeriodStart
+                    ? AppColors.phaseMenstrual
+                    : AppColors.wellnessBeige.withValues(alpha: 0.30),
+                width: _isPeriodStart ? 1.8 : 1.0,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.water_drop_rounded,
+                  size: 18.0,
+                  color: _isPeriodStart
+                      ? AppColors.phaseMenstrual
+                      : AppColors.wellnessGray,
+                ),
+                const SizedBox(width: 10.0),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Period started',
+                        style: AppTextStyles.labelMedium.copyWith(
+                          color: _isPeriodStart
+                              ? AppColors.phaseMenstrual
+                              : AppColors.wellnessBrown,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2.0),
+                      Text(
+                        'Mark this as Cycle Day 1',
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.wellnessGray,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  width: 24.0,
+                  height: 24.0,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: _isPeriodStart
+                          ? AppColors.phaseMenstrual
+                          : AppColors.wellnessGray.withValues(alpha: 0.4),
+                      width: _isPeriodStart ? 0.0 : 1.5,
+                    ),
+                    color: _isPeriodStart
+                        ? AppColors.phaseMenstrual
+                        : Colors.transparent,
+                  ),
+                  child: _isPeriodStart
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 16.0,
+                          color: AppColors.white,
+                        )
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 10.0),
+        // Period Ended toggle
+        GestureDetector(
+          onTap: () {
+            setState(() {
+              _isPeriodEnd = !_isPeriodEnd;
+              if (_isPeriodEnd) {
+                _isPeriodStart = false; // mutually exclusive
+              }
+            });
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 14.0,
+              vertical: 12.0,
+            ),
+            decoration: BoxDecoration(
+              color: _isPeriodEnd
+                  ? AppColors.wellnessBeige.withValues(alpha: 0.20)
+                  : AppColors.white,
+              borderRadius: AppRadius.r12,
+              border: Border.all(
+                color: _isPeriodEnd
+                    ? AppColors.wellnessBrown
+                    : AppColors.wellnessBeige.withValues(alpha: 0.30),
+                width: _isPeriodEnd ? 1.8 : 1.0,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.water_drop_outlined,
+                  size: 18.0,
+                  color: _isPeriodEnd
+                      ? AppColors.wellnessBrown
+                      : AppColors.wellnessGray,
+                ),
+                const SizedBox(width: 10.0),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Period ended today 🌸',
+                        style: AppTextStyles.labelMedium.copyWith(
+                          color: _isPeriodEnd
+                              ? AppColors.wellnessBrown
+                              : AppColors.wellnessBrown,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2.0),
+                      Text(
+                        'Flow stopped — mark end of this cycle',
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.wellnessGray,
+                          fontSize: 11.5,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  width: 24.0,
+                  height: 24.0,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: _isPeriodEnd
+                          ? AppColors.wellnessBrown
+                          : AppColors.wellnessGray.withValues(alpha: 0.4),
+                      width: _isPeriodEnd ? 0.0 : 1.5,
+                    ),
+                    color: _isPeriodEnd
+                        ? AppColors.wellnessBrown
+                        : Colors.transparent,
+                  ),
+                  child: _isPeriodEnd
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 16.0,
+                          color: AppColors.white,
+                        )
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildFlowChip(String key, String labelText) {
@@ -2132,8 +1857,8 @@ class _LogTodayBottomSheetState extends State<_LogTodayBottomSheet> {
                 _buildFlowChip('heavy', 'Heavy'),
               ],
             ),
-            const SizedBox(height: 10.0),
-
+            const SizedBox(height: 16.0),
+            _buildPeriodToggleRow(),
             const SizedBox(height: 16.0),
 
             // MOOD SECTION

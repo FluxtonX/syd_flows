@@ -36,10 +36,7 @@ class AuthTextField extends StatelessWidget {
 
     final focusedBorder = OutlineInputBorder(
       borderRadius: AppRadius.r12,
-      borderSide: const BorderSide(
-        color: AppColors.wellnessBeige,
-        width: 1.5,
-      ),
+      borderSide: const BorderSide(color: AppColors.wellnessBeige, width: 1.5),
     );
 
     return Column(

@@ -11,6 +11,29 @@ class UserService {
 
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
+  /// Deletes the signed-in user's Firestore data, including all known
+  /// user-owned subcollections. Authentication is deleted separately so a
+  /// re-authentication requirement never leaves data behind unexpectedly.
+  Future<void> deleteUserData(String uid) async {
+    final userRef = _db.collection('users').doc(uid);
+    const subcollections = [
+      'notifications',
+      'workout_history',
+      'favorites',
+      'subscription_requests',
+      'cycle_logs',
+      'periods',
+    ];
+
+    for (final name in subcollections) {
+      final snapshot = await userRef.collection(name).get();
+      for (final doc in snapshot.docs) {
+        await doc.reference.delete();
+      }
+    }
+    await userRef.delete();
+  }
+
   // Save or update base user profile in Firestore
   Future<void> saveUserProfile(User user, {String? displayName}) async {
     try {
@@ -69,9 +92,7 @@ class UserService {
         'hasCompletedSetup': true,
       }, SetOptions(merge: true));
 
-      Helpers.log(
-        'Saved setup flow baseline data for user: $uid',
-      );
+      Helpers.log('Saved setup flow baseline data for user: $uid');
     } catch (e) {
       Helpers.log('Error saving setup flow data to Firestore: $e');
       rethrow;

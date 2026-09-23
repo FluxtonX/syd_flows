@@ -51,10 +51,14 @@ class EquipmentStep extends StatelessWidget {
                     vertical: 12.0,
                   ),
                   decoration: BoxDecoration(
-                    color: isSelected ? AppColors.wellnessBrown : AppColors.white,
+                    color: isSelected
+                        ? AppColors.wellnessBrown
+                        : AppColors.white,
                     borderRadius: AppRadius.r8,
                     border: Border.all(
-                      color: isSelected ? AppColors.wellnessBrown : Colors.transparent,
+                      color: isSelected
+                          ? AppColors.wellnessBrown
+                          : Colors.transparent,
                       width: 1.0,
                     ),
                     boxShadow: [
@@ -73,8 +77,12 @@ class EquipmentStep extends StatelessWidget {
                       Text(
                         item,
                         style: AppTextStyles.bodyMedium.copyWith(
-                          color: isSelected ? AppColors.white : AppColors.wellnessBrown,
-                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                          color: isSelected
+                              ? AppColors.white
+                              : AppColors.wellnessBrown,
+                          fontWeight: isSelected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
                           fontSize: 15.0,
                         ),
                       ),

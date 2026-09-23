@@ -8,10 +8,7 @@ class FitnessOption {
   final String title;
   final String subtitle;
 
-  const FitnessOption({
-    required this.title,
-    required this.subtitle,
-  });
+  const FitnessOption({required this.title, required this.subtitle});
 }
 
 class FitnessLevelStep extends StatelessWidget {
@@ -29,18 +26,12 @@ class FitnessLevelStep extends StatelessWidget {
       title: 'Excited to start moving',
       subtitle: 'Just getting started',
     ),
-    FitnessOption(
-      title: 'I like to dabble',
-      subtitle: '1–2 sessions per week',
-    ),
+    FitnessOption(title: 'I like to dabble', subtitle: '1–2 sessions per week'),
     FitnessOption(
       title: 'Movement on my mind',
       subtitle: '3–4 sessions per week',
     ),
-    FitnessOption(
-      title: 'Lover of movement',
-      subtitle: '5+ sessions per week',
-    ),
+    FitnessOption(title: 'Lover of movement', subtitle: '5+ sessions per week'),
   ];
 
   @override
@@ -65,7 +56,9 @@ class FitnessLevelStep extends StatelessWidget {
               boxShadow: [
                 if (isActive)
                   BoxShadow(
-                    color: AppColors.wellnessPinkCategory.withValues(alpha: 0.25),
+                    color: AppColors.wellnessPinkCategory.withValues(
+                      alpha: 0.25,
+                    ),
                     blurRadius: 10.0,
                     spreadRadius: 0.5,
                     offset: const Offset(0, 4),

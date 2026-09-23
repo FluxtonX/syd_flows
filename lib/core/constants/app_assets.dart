@@ -20,7 +20,8 @@ class AppAssets {
   static const String sunriseFlow = '$_workoutPath/sunrise_flow.png';
   static const String pilatesCore = '$_workoutPath/pilates_core.png';
   static const String powerStrength = '$_workoutPath/power_strength.png';
-  static const String restorativeStretch = '$_workoutPath/restorative_stretch.png';
+  static const String restorativeStretch =
+      '$_workoutPath/restorative_stretch.png';
   static const String barreSculpt = '$_workoutPath/barre_sculpt.png';
   static const String breathOutdoor = '$_workoutPath/breath_outdoor.png';
 
@@ -34,7 +35,8 @@ class AppAssets {
 
   // Subscription & Profile Icons
   static const String premiumBadge = 'assets/icons/subscription/permium.svg';
-  static const String profileAchievements = 'assets/icons/profile/achievements.svg';
+  static const String profileAchievements =
+      'assets/icons/profile/achievements.svg';
   static const String profilePremium = 'assets/icons/profile/premium.svg';
 
   // Icons
@@ -45,7 +47,8 @@ class AppAssets {
   static const String profileIcon = '$_iconsPath/ic_profile.png';
 
   // Illustrations
-  static const String onboardingStart = '$_illustrationsPath/onboarding_start.png';
+  static const String onboardingStart =
+      '$_illustrationsPath/onboarding_start.png';
 
   // Animations & Lottie
   static const String loadingAnimation = '$_lottiePath/loading.json';

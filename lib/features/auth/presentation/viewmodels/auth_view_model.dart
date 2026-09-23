@@ -60,7 +60,9 @@ class AuthViewModel extends ChangeNotifier {
   Future<String> getNextRoute() async {
     final user = AuthService.instance.currentUser;
     if (user == null) return RouteNames.auth;
-    final hasCompleted = await UserService.instance.hasUserCompletedSetup(user.uid);
+    final hasCompleted = await UserService.instance.hasUserCompletedSetup(
+      user.uid,
+    );
     return hasCompleted ? RouteNames.home : RouteNames.setupFlow;
   }
 
@@ -209,4 +211,3 @@ class AuthViewModel extends ChangeNotifier {
     super.dispose();
   }
 }
-

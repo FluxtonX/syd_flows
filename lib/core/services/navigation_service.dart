@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 class NavigationService {
   NavigationService._();
 
-  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
 
   static NavigatorState? get state => navigatorKey.currentState;
 
@@ -13,8 +14,16 @@ class NavigationService {
     return state?.pushNamed<T>(routeName, arguments: arguments);
   }
 
-  static Future<T?>? pushReplacementNamed<T, TO>(String routeName, {Object? arguments, TO? result}) {
-    return state?.pushReplacementNamed<T, TO>(routeName, arguments: arguments, result: result);
+  static Future<T?>? pushReplacementNamed<T, TO>(
+    String routeName, {
+    Object? arguments,
+    TO? result,
+  }) {
+    return state?.pushReplacementNamed<T, TO>(
+      routeName,
+      arguments: arguments,
+      result: result,
+    );
   }
 
   static Future<T?>? pushNamedAndRemoveUntil<T>(

@@ -80,7 +80,12 @@ class GoogleLogoPainter extends CustomPainter {
     // Yellow arc from -135 degrees (225) to -225 degrees (135)
     final Path yellowPath = Path();
     yellowPath.moveTo(center.dx, center.dy);
-    yellowPath.arcTo(rect, -math.pi / 4 - math.pi * 0.55, -math.pi * 0.28, false);
+    yellowPath.arcTo(
+      rect,
+      -math.pi / 4 - math.pi * 0.55,
+      -math.pi * 0.28,
+      false,
+    );
     yellowPath.arcTo(
       Rect.fromCircle(center: center, radius: innerRadius),
       -math.pi / 4 - math.pi * 0.55 - math.pi * 0.28,
@@ -117,19 +122,14 @@ class GoogleLogoPainter extends CustomPainter {
 class GoogleLogoWidget extends StatelessWidget {
   final double size;
 
-  const GoogleLogoWidget({
-    super.key,
-    this.size = 24.0,
-  });
+  const GoogleLogoWidget({super.key, this.size = 24.0});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: size,
       height: size,
-      child: const CustomPaint(
-        painter: GoogleLogoPainter(),
-      ),
+      child: const CustomPaint(painter: GoogleLogoPainter()),
     );
   }
 }

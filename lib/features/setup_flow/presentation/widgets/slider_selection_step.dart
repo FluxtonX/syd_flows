@@ -28,7 +28,9 @@ class SliderSelectionStep extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: cardGradient == null ? (cardColor ?? const Color(0xFFFBF7F2)) : null,
+        color: cardGradient == null
+            ? (cardColor ?? const Color(0xFFFBF7F2))
+            : null,
         gradient: cardGradient,
         borderRadius: BorderRadius.circular(24.0), // Figma corner radius: 24
         border: Border.all(
@@ -80,7 +82,9 @@ class SliderSelectionStep extends StatelessWidget {
             data: SliderTheme.of(context).copyWith(
               trackHeight: 16.0,
               activeTrackColor: const Color(0xFF4B2E16), // Figma #4B2E16
-              inactiveTrackColor: inactiveTrackColor ?? const Color(0xFFF6EFE6), // Figma #F6EFE6
+              inactiveTrackColor:
+                  inactiveTrackColor ??
+                  const Color(0xFFF6EFE6), // Figma #F6EFE6
               overlayColor: const Color(0xFF4B2E16).withValues(alpha: 0.08),
               thumbShape: const _BorderedSliderThumbShape(
                 enabledThumbRadius: 11.0,
@@ -88,9 +92,7 @@ class SliderSelectionStep extends StatelessWidget {
                 borderColor: Color(0xFF4B2E16),
                 borderWidth: 1.8,
               ),
-              overlayShape: const RoundSliderOverlayShape(
-                overlayRadius: 20.0,
-              ),
+              overlayShape: const RoundSliderOverlayShape(overlayRadius: 20.0),
               trackShape: const RoundedRectSliderTrackShape(),
             ),
             child: Slider(

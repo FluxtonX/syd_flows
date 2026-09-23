@@ -29,5 +29,6 @@ class AppStrings {
   // Validation messages
   static const String errRequiredField = 'This field is required';
   static const String errInvalidEmail = 'Please enter a valid email address';
-  static const String errInvalidPassword = 'Password must be at least 8 characters long';
+  static const String errInvalidPassword =
+      'Password must be at least 8 characters long';
 }

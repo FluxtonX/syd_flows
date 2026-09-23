@@ -34,14 +34,24 @@ class CycleStateNotifier extends ChangeNotifier {
 
   /// True ONLY when the user has an actively confirmed, running period.
   ///
-  /// Conditions that must ALL be true:
-  ///   1. There is at least one confirmed period start (PeriodRecord subcollection
+  /// Client-correct rules (Clue-style). Period is active when ALL hold:
+  ///   1. At least one confirmed period start exists (PeriodRecord subcollection
   ///      OR a cycle_log with isPeriodStart == true).
-  ///   2. The current phase is Menstrual (algorithm agrees we are inside the window).
-  ///   3. No `isPeriodEnd` log exists within the active cycle window (anchor → anchor + 14d).
+  ///   2. Today is within 17 days of the cycle anchor (physiological max + 3-day
+  ///      buffer; menorrhagia can last up to 14 days).
+  ///   3. No explicit [isPeriodEnd] log found in the active window.
+  ///   4. No [PeriodRecord.endDate] exists in Firestore for this cycle start.
+  ///   5. At least one of the following is true:
+  ///      a) Today IS the anchor date (Day 1 — always show active immediately)
+  ///      b) ANY bleeding has ever been logged since the anchor date up to today
   ///
-  /// This is the single gating condition for the "Active Period / Stop Period" banner.
-  /// Purely algorithmic phase predictions NEVER trigger this getter.
+  /// ⚠️ IMPORTANT: The period is NOT auto-ended by the passage of time alone.
+  /// The user must explicitly stop it (Stop Period button or "Period ended today"
+  /// toggle). This matches the client requirement: "the 5th month it could be
+  /// 10 days — there's no way to track that."
+  ///
+  /// This is the single gating condition for the "Active Period / Stop Period"
+  /// banner. Purely algorithmic phase predictions NEVER trigger this getter.
   bool get hasActivePeriod {
     // Condition 1: must have a confirmed period start
     final confirmedStarts = _getConfirmedStartDates();
@@ -56,11 +66,12 @@ class CycleStateNotifier extends ChangeNotifier {
       _currentStatus.periodStartDate.day,
     );
 
-    // Today must be on or after the anchor, and within 14 days of anchor
+    // Condition 2: Today must be on or after the anchor, within 17-day window.
+    // 17 = physiological max (14 days menorrhagia) + 3-day grace buffer.
     final int daysSinceStart = todayNorm.difference(anchor).inDays;
-    if (daysSinceStart < 0 || daysSinceStart >= 14) return false;
+    if (daysSinceStart < 0 || daysSinceStart > 17) return false;
 
-    // Condition 2: scan the active period window for an explicit isPeriodEnd log
+    // Condition 3: Check for explicit isPeriodEnd log within this cycle window
     for (final entry in _allLogs.entries) {
       final date = DateTime.tryParse(entry.key);
       if (date == null) continue;
@@ -68,11 +79,35 @@ class CycleStateNotifier extends ChangeNotifier {
       if (!dateNorm.isBefore(anchor) &&
           !dateNorm.isAfter(todayNorm) &&
           entry.value.isPeriodEnd) {
-        return false; // User explicitly ended this period
+        return false; // User explicitly ended this period via log sheet
       }
     }
 
-    return true;
+    // Condition 4: Check for PeriodRecord.endDate in Firestore
+    if (_periodEndForStart(anchor) != null) return false;
+
+    // Condition 5a: Day 1 — always show Active Period banner immediately
+    // (user just started their period; no bleeding log yet is fine)
+    if (daysSinceStart == 0) return true;
+
+    // Condition 5b: Any bleeding logged since the anchor = period is ongoing.
+    // The period stays active as long as the user ever logged bleeding in this
+    // cycle window. The user must explicitly stop it — we do NOT auto-end it.
+    for (final entry in _allLogs.entries) {
+      final date = DateTime.tryParse(entry.key);
+      if (date == null) continue;
+      final dateNorm = DateTime(date.year, date.month, date.day);
+      if (!dateNorm.isBefore(anchor) && !dateNorm.isAfter(todayNorm)) {
+        if (entry.value.isBleeding || entry.value.isPeriodStart) {
+          return true; // Confirmed bleeding found in this cycle window
+        }
+      }
+    }
+
+    // No bleeding ever logged and not day 1 — period not confirmed active yet.
+    // (Edge case: user hit "Start Period" but never logged any actual flow.
+    //  Show banner for the first 3 days then stop — prevents phantom periods.)
+    return daysSinceStart <= 2;
   }
 
   // ── Subscriptions ─────────────────────────────────────────────────────────
@@ -319,67 +354,158 @@ class CycleStateNotifier extends ChangeNotifier {
     return list;
   }
 
+  DateTime? _periodEndForStart(DateTime startDate) {
+    final startNorm = DateTime(startDate.year, startDate.month, startDate.day);
+    final nextStart = _getConfirmedStartDates()
+        .where((date) => date.isAfter(startNorm))
+        .fold<DateTime?>(null, (nearest, date) {
+          if (nearest == null || date.isBefore(nearest)) return date;
+          return nearest;
+        });
+    final latestPossibleEnd =
+        nextStart ?? startNorm.add(const Duration(days: 13));
+
+    for (final record in _periodRecords) {
+      final recordStart = DateTime(
+        record.startDate.year,
+        record.startDate.month,
+        record.startDate.day,
+      );
+      if (recordStart == startNorm && record.endDate != null) {
+        final end = record.endDate!;
+        final endNorm = DateTime(end.year, end.month, end.day);
+        if (!endNorm.isBefore(startNorm) &&
+            !endNorm.isAfter(latestPossibleEnd)) {
+          return endNorm;
+        }
+      }
+    }
+
+    for (final entry in _allLogs.entries) {
+      final date = DateTime.tryParse(entry.key);
+      if (date == null || !entry.value.isPeriodEnd) continue;
+      final end = DateTime(date.year, date.month, date.day);
+      if (!end.isBefore(startNorm) && !end.isAfter(latestPossibleEnd)) {
+        return end;
+      }
+    }
+    return null;
+  }
+
   // ── Phase for Calendar Date ───────────────────────────────────────────────
 
   /// Returns the [CalendarDayState] for any calendar [date], distinguishing
   /// actual user-logged bleeding from predicted phase math windows.
+  ///
+  /// Visual rules (Clue-style):
+  ///   • [CalendarDayState.actualPeriod]    — user logged bleeding OR isPeriodStart on this day
+  ///   • [CalendarDayState.predictedPeriod] — FUTURE menstrual-phase days only (grey/soft pink)
+  ///   • Past menstrual-phase days (current cycle, no log) — [CalendarDayState.normal] (white)
+  ///   • Past menstrual-phase days (historical cycle, within endDate) — [CalendarDayState.actualPeriod]
+  ///   • Follicular / luteal / ovulation    — always show phase color (past, today, future)
   CalendarDayState dayStateForCalendarDate(DateTime date) {
     final DateTime dateNorm = DateTime(date.year, date.month, date.day);
+    final DateTime today = DateTime.now();
+    final DateTime todayNorm = DateTime(today.year, today.month, today.day);
+
     final String y = dateNorm.year.toString();
     final String m = dateNorm.month.toString().padLeft(2, '0');
     final String d = dateNorm.day.toString().padLeft(2, '0');
     final String key = '$y-$m-$d';
 
     final DayJournal? log = _allLogs[key];
+
+    // ── Priority 1: Actual logged bleeding or period-start anchor (red) ───────
+    // isPeriodStart marks anchor day as red immediately (even before a flow
+    // is logged). This handles the "Day 1 is always active" case.
     final bool isUserLoggedBleeding =
         log != null && (log.isBleeding || log.isPeriodStart);
-
-    // Priority 1: Actual logged data takes precedence over algorithm predictions!
     if (isUserLoggedBleeding) {
       return CalendarDayState.actualPeriod;
     }
 
-    // Priority 2: Predictions & phase math
+    final bool isPastDay = dateNorm.isBefore(todayNorm);
+
+    // ── Priority 2: Phase math ────────────────────────────────────────────────
     final CyclePhase phase = phaseForCalendarDate(dateNorm);
 
     if (phase == CyclePhase.menstrual) {
-      // Find the latest confirmed start before or on this date
-      final confirmedStarts = _getConfirmedStartDates();
-      DateTime? relevantStart;
-      for (final start in confirmedStarts) {
-        final startNorm = DateTime(start.year, start.month, start.day);
-        if (!dateNorm.isBefore(startNorm)) {
-          relevantStart = startNorm;
-          break; // Since it's sorted descending, this is the most recent
-        }
-      }
+      // Menstrual phase is the only phase we selectively suppress for past
+      // unlogged days to avoid "ghost" grey boxes from predicted windows.
+      if (isPastDay) {
+        final confirmedStarts = _getConfirmedStartDates();
 
-      if (relevantStart != null) {
-        final diff = dateNorm.difference(relevantStart).inDays;
-        if (diff < 14) {
-          // Check if there's an isPeriodEnd between relevantStart and dateNorm
-          bool ended = false;
-          for (int i = 0; i < diff; i++) {
-            final checkDate = relevantStart.add(Duration(days: i));
-            final String cy = checkDate.year.toString();
-            final String cm = checkDate.month.toString().padLeft(2, '0');
-            final String cd = checkDate.day.toString().padLeft(2, '0');
-            final logEntry = _allLogs['$cy-$cm-$cd'];
-            if (logEntry != null && logEntry.isPeriodEnd) {
-              ended = true;
+        // Sort ASCENDING to correctly identify cycle boundaries.
+        final sortedAsc = List<DateTime>.from(confirmedStarts)
+          ..sort((a, b) => a.compareTo(b));
+
+        DateTime? ownerCycleStart;
+
+        // Find which cycle this date belongs to (historical or current)
+        for (int i = 0; i < sortedAsc.length; i++) {
+          final cycleStart = DateTime(
+            sortedAsc[i].year,
+            sortedAsc[i].month,
+            sortedAsc[i].day,
+          );
+          final nextCycleStart = (i + 1 < sortedAsc.length)
+              ? DateTime(
+                  sortedAsc[i + 1].year,
+                  sortedAsc[i + 1].month,
+                  sortedAsc[i + 1].day,
+                )
+              : null;
+
+          if (!dateNorm.isBefore(cycleStart)) {
+            if (nextCycleStart == null || dateNorm.isBefore(nextCycleStart)) {
+              ownerCycleStart = cycleStart;
               break;
             }
           }
-          if (!ended) {
-            return CalendarDayState.actualPeriod;
+        }
+
+        if (ownerCycleStart != null) {
+          final isCurrentCycle =
+              ownerCycleStart ==
+              (sortedAsc.isNotEmpty
+                  ? DateTime(
+                      sortedAsc.last.year,
+                      sortedAsc.last.month,
+                      sortedAsc.last.day,
+                    )
+                  : null);
+
+          final endDate = _periodEndForStart(ownerCycleStart);
+
+          if (endDate != null) {
+            // Period has a logged end date (applies to historical AND stopped current cycles)
+            if (!dateNorm.isAfter(endDate)) {
+              return CalendarDayState.actualPeriod;
+            }
+          } else if (isCurrentCycle && hasActivePeriod) {
+            // Period is currently active and hasn't ended yet.
+            // Any past date since the start is part of the active period.
+            if (!dateNorm.isAfter(todayNorm)) {
+              return CalendarDayState.actualPeriod;
+            }
           }
         }
+
+        // Past menstrual-phase day that is NOT part of a logged or active period
+        // (e.g. a predicted day that didn't happen, or days after flow stopped).
+        // Show as follicular (light pink) to seamlessly bridge the gap in the calendar
+        // instead of leaving white empty holes.
+        return CalendarDayState.follicular;
+
       }
 
-      // Predicted menstrual phase window (no user bleeding log on this date)
+      // Today or FUTURE menstrual-phase day → predicted period (soft grey/pink).
       return CalendarDayState.predictedPeriod;
     }
 
+    // ── Non-menstrual phases: always show phase color ─────────────────────────
+    // These are shown for ALL days — past, today, and future — regardless of
+    // whether data was logged. The background color communicates the cycle phase.
     if (phase == CyclePhase.ovulation) {
       final predictions = currentStatus.predictions;
       final ovDate = predictions.ovulationDate;
@@ -407,12 +533,19 @@ class CycleStateNotifier extends ChangeNotifier {
   CyclePhase phaseForCalendarDate(DateTime date) {
     // Compute adaptive period length for predicted future cycle shading
     final List<DateTime> confirmedStarts = _getConfirmedStartDates();
-    final int adaptivePeriodLen = CycleCalculator.computeAdaptivePeriodLength(
-      confirmedStarts: confirmedStarts,
-      allLogs: _allLogs,
-      fallbackLength: _currentStatus.periodLength,
-      cycleLength: _currentStatus.cycleLength,
-    );
+    final recordedEnd = _periodEndForStart(_currentStatus.periodStartDate);
+    final int adaptivePeriodLen = recordedEnd != null
+        ? recordedEnd
+              .difference(_currentStatus.periodStartDate)
+              .inDays
+              .clamp(1, 14)
+              .toInt()
+        : CycleCalculator.computeAdaptivePeriodLength(
+            confirmedStarts: confirmedStarts,
+            allLogs: _allLogs,
+            fallbackLength: _currentStatus.periodLength,
+            cycleLength: _currentStatus.cycleLength,
+          );
 
     return CycleCalculator.phaseForDate(
       date: date,
@@ -565,4 +698,22 @@ class CycleStateNotifier extends ChangeNotifier {
     _cancelDataSubscriptions();
     super.dispose();
   }
+
+  /// Permanently deletes all cycle data for the current user.
+  Future<void> clearAllData() async {
+    final uid = AuthService.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    try {
+      await CycleService.instance.clearAllCycleData(uid: uid);
+      // Data will automatically clear via the active streams, but we can force empty it immediately
+      _allLogs.clear();
+      _periodRecords.clear();
+      refresh();
+    } catch (e) {
+      Helpers.log('Error in clearAllData: $e');
+      rethrow;
+    }
+  }
+
 }

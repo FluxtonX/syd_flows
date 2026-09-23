@@ -14,7 +14,9 @@ class LocalStorageService {
   final ImagePicker _picker = ImagePicker();
 
   /// ValueNotifier to broadcast profile image changes across the app
-  final ValueNotifier<String?> profileImageNotifier = ValueNotifier<String?>(null);
+  final ValueNotifier<String?> profileImageNotifier = ValueNotifier<String?>(
+    null,
+  );
 
   Future<void> init() async {
     try {
@@ -93,7 +95,10 @@ class LocalStorageService {
   }
 
   /// Pick an image from gallery or camera and save it locally to app storage
-  Future<String?> pickAndSaveProfileImage(String uid, ImageSource source) async {
+  Future<String?> pickAndSaveProfileImage(
+    String uid,
+    ImageSource source,
+  ) async {
     try {
       final XFile? pickedFile = await _picker.pickImage(
         source: source,
@@ -110,7 +115,8 @@ class LocalStorageService {
         await imagesDir.create(recursive: true);
       }
 
-      final fileName = 'profile_${uid}_${DateTime.now().millisecondsSinceEpoch}.jpg';
+      final fileName =
+          'profile_${uid}_${DateTime.now().millisecondsSinceEpoch}.jpg';
       final savedFile = File('${imagesDir.path}/$fileName');
 
       // Copy picked image to local storage directory

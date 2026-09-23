@@ -27,13 +27,13 @@ class AppChip extends StatelessWidget {
       labelStyle: AppTextStyles.labelMedium.copyWith(
         color: isSelected
             ? Colors.white
-            : (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary),
+            : (isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.lightTextSecondary),
       ),
       selectedColor: AppColors.primary,
       backgroundColor: isDark ? AppColors.darkCard : AppColors.lightCard,
-      shape: const RoundedRectangleBorder(
-        borderRadius: AppRadius.rCircular,
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.rCircular),
       side: BorderSide(
         color: isSelected
             ? AppColors.primary

@@ -62,8 +62,10 @@ class DefaultFirebaseOptions {
     messagingSenderId: '943743637180',
     projectId: 'syd-flows',
     storageBucket: 'syd-flows.firebasestorage.app',
-    androidClientId: '943743637180-mbdj68t3jau9iappk6cu20v87sltv1bk.apps.googleusercontent.com',
-    iosClientId: '943743637180-1mcevucecgd67clndbnqgr0ib1eeljjl.apps.googleusercontent.com',
+    androidClientId:
+        '943743637180-mbdj68t3jau9iappk6cu20v87sltv1bk.apps.googleusercontent.com',
+    iosClientId:
+        '943743637180-1mcevucecgd67clndbnqgr0ib1eeljjl.apps.googleusercontent.com',
     iosBundleId: 'com.sydflows.sydflows',
   );
 }

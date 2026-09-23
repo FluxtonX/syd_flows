@@ -13,7 +13,9 @@ class NotificationService {
   Future<void> init() async {
     if (_isInitialized) return;
 
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidSettings = AndroidInitializationSettings(
+      '@mipmap/ic_launcher',
+    );
     const iosSettings = DarwinInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
@@ -34,8 +36,10 @@ class NotificationService {
       );
 
       // Request notification permissions for Android 13+
-      final androidPlatform = _localNotifications.resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>();
+      final androidPlatform = _localNotifications
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
       if (androidPlatform != null) {
         await androidPlatform.requestNotificationsPermission();
       }
@@ -56,7 +60,8 @@ class NotificationService {
     const androidDetails = AndroidNotificationDetails(
       'syd_flow_channel',
       'SYD FLOWS Notifications',
-      channelDescription: 'Wellness, cycle, and workout notifications for SYD FLOWS',
+      channelDescription:
+          'Wellness, cycle, and workout notifications for SYD FLOWS',
       importance: Importance.max,
       priority: Priority.high,
       showWhen: true,

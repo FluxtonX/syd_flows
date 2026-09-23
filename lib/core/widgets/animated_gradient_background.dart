@@ -4,13 +4,11 @@ import '../constants/app_colors.dart';
 class AnimatedGradientBackground extends StatefulWidget {
   final Widget child;
 
-  const AnimatedGradientBackground({
-    super.key,
-    required this.child,
-  });
+  const AnimatedGradientBackground({super.key, required this.child});
 
   @override
-  State<AnimatedGradientBackground> createState() => _AnimatedGradientBackgroundState();
+  State<AnimatedGradientBackground> createState() =>
+      _AnimatedGradientBackgroundState();
 }
 
 class _AnimatedGradientBackgroundState extends State<AnimatedGradientBackground>
@@ -31,29 +29,17 @@ class _AnimatedGradientBackgroundState extends State<AnimatedGradientBackground>
     _beginAlignment = AlignmentTween(
       begin: const Alignment(-1.5, -1.2),
       end: const Alignment(1.5, -0.8),
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeInOut,
-      ),
-    );
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
     _endAlignment = AlignmentTween(
       begin: const Alignment(1.5, 1.2),
       end: const Alignment(-1.5, 0.8),
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeInOut,
-      ),
-    );
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
-    _animationVal = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: Curves.easeInOut,
-      ),
-    );
+    _animationVal = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -72,7 +58,7 @@ class _AnimatedGradientBackgroundState extends State<AnimatedGradientBackground>
         // 3-stop gradient colors from Figma design
         final peach = AppColors.wellnessGradient[0]; // #EEC9A4
         final cream = AppColors.wellnessGradient[1]; // #FBF7F2
-        final pink  = AppColors.wellnessGradient[2]; // #FFB3D0
+        final pink = AppColors.wellnessGradient[2]; // #FFB3D0
 
         // Subtle color breathing — each stop shifts slightly toward its neighbor
         final color1 = Color.lerp(peach, cream, val * 0.18)!;
@@ -80,9 +66,9 @@ class _AnimatedGradientBackgroundState extends State<AnimatedGradientBackground>
         final color3 = Color.lerp(pink, cream, val * 0.18)!;
 
         // Stops breathe gently
-        final stop1 = 0.0 + (val * 0.05);           // 0.00 → 0.05
-        final stop2 = 0.50 - (val * 0.04);           // 0.50 → 0.46
-        final stop3 = 1.0 - (val * 0.05);            // 1.00 → 0.95
+        final stop1 = 0.0 + (val * 0.05); // 0.00 → 0.05
+        final stop2 = 0.50 - (val * 0.04); // 0.50 → 0.46
+        final stop3 = 1.0 - (val * 0.05); // 1.00 → 0.95
 
         return Container(
           width: double.infinity,
@@ -102,4 +88,3 @@ class _AnimatedGradientBackgroundState extends State<AnimatedGradientBackground>
     );
   }
 }
-

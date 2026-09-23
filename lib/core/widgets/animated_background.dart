@@ -4,10 +4,7 @@ import '../constants/app_colors.dart';
 class AnimatedBackground extends StatefulWidget {
   final Widget child;
 
-  const AnimatedBackground({
-    super.key,
-    required this.child,
-  });
+  const AnimatedBackground({super.key, required this.child});
 
   @override
   State<AnimatedBackground> createState() => _AnimatedBackgroundState();
@@ -26,11 +23,7 @@ class _AnimatedBackgroundState extends State<AnimatedBackground> {
         gradient: LinearGradient(
           colors: isDark
               ? AppColors.backgroundGradient
-              : const [
-                  Color(0xFFF8FAFC),
-                  Color(0xFFEEF2F6),
-                  Color(0xFFE0E7FF),
-                ],
+              : const [Color(0xFFF8FAFC), Color(0xFFEEF2F6), Color(0xFFE0E7FF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),

@@ -121,7 +121,9 @@ class WorkoutService {
               .toList();
         })
         .handleError((e) {
-          Helpers.log('Weekly completed workouts stream closed on auth change: $e');
+          Helpers.log(
+            'Weekly completed workouts stream closed on auth change: $e',
+          );
           return <CompletedWorkoutRecord>[];
         });
   }
@@ -143,7 +145,9 @@ class WorkoutService {
               .toList();
         })
         .handleError((e) {
-          Helpers.log('All completed workouts stream closed on auth change: $e');
+          Helpers.log(
+            'All completed workouts stream closed on auth change: $e',
+          );
           return <CompletedWorkoutRecord>[];
         });
   }

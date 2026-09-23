@@ -38,11 +38,11 @@ class AppButton extends StatelessWidget {
               ? (isDark ? AppColors.darkCard : AppColors.lightCard)
               : AppColors.primary,
           foregroundColor: isSecondary
-              ? (isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary)
+              ? (isDark
+                    ? AppColors.darkTextPrimary
+                    : AppColors.lightTextPrimary)
               : Colors.white,
-          shape: const RoundedRectangleBorder(
-            borderRadius: AppRadius.r16,
-          ),
+          shape: const RoundedRectangleBorder(borderRadius: AppRadius.r16),
           elevation: AppSizes.cardElevation,
         ),
         onPressed: isLoading ? null : onPressed,
@@ -55,10 +55,7 @@ class AppButton extends StatelessWidget {
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               )
-            : Text(
-                text,
-                style: textStyle,
-              ),
+            : Text(text, style: textStyle),
       ),
     );
   }

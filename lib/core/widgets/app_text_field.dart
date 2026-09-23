@@ -39,10 +39,7 @@ class AppTextField extends StatelessWidget {
 
     final focusedBorder = OutlineInputBorder(
       borderRadius: AppRadius.r12,
-      borderSide: const BorderSide(
-        color: AppColors.primary,
-        width: 1.5,
-      ),
+      borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
     );
 
     return TextFormField(
@@ -56,11 +53,15 @@ class AppTextField extends StatelessWidget {
       decoration: InputDecoration(
         labelText: labelText,
         labelStyle: AppTextStyles.bodyMedium.copyWith(
-          color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+          color: isDark
+              ? AppColors.darkTextSecondary
+              : AppColors.lightTextSecondary,
         ),
         hintText: hintText,
         hintStyle: AppTextStyles.bodyMedium.copyWith(
-          color: isDark ? AppColors.darkTextTertiary : AppColors.lightTextTertiary,
+          color: isDark
+              ? AppColors.darkTextTertiary
+              : AppColors.lightTextTertiary,
         ),
         filled: true,
         fillColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
@@ -75,7 +76,10 @@ class AppTextField extends StatelessWidget {
         ),
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16.0,
+          vertical: 16.0,
+        ),
       ),
     );
   }

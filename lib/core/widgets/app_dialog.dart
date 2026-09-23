@@ -27,20 +27,22 @@ class AppDialog extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     return AlertDialog(
-      shape: const RoundedRectangleBorder(
-        borderRadius: AppRadius.r16,
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.r16),
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
       title: Text(
         title,
         style: AppTextStyles.titleLarge.copyWith(
-          color: isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary,
+          color: isDark
+              ? AppColors.darkTextPrimary
+              : AppColors.lightTextPrimary,
         ),
       ),
       content: Text(
         content,
         style: AppTextStyles.bodyMedium.copyWith(
-          color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+          color: isDark
+              ? AppColors.darkTextSecondary
+              : AppColors.lightTextSecondary,
         ),
       ),
       actions: [
@@ -49,7 +51,9 @@ class AppDialog extends StatelessWidget {
           child: Text(
             cancelText,
             style: AppTextStyles.labelLarge.copyWith(
-              color: isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.lightTextSecondary,
             ),
           ),
         ),
@@ -57,9 +61,7 @@ class AppDialog extends StatelessWidget {
           onPressed: onConfirm,
           child: Text(
             confirmText,
-            style: AppTextStyles.labelLarge.copyWith(
-              color: AppColors.primary,
-            ),
+            style: AppTextStyles.labelLarge.copyWith(color: AppColors.primary),
           ),
         ),
       ],

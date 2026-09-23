@@ -16,7 +16,9 @@ extension BuildContextExtensions on BuildContext {
       ..showSnackBar(
         SnackBar(
           content: Text(message),
-          backgroundColor: isError ? theme.colorScheme.error : theme.colorScheme.primary,
+          backgroundColor: isError
+              ? theme.colorScheme.error
+              : theme.colorScheme.primary,
         ),
       );
   }

@@ -268,12 +268,16 @@ class CycleCalculator {
         final dayOffset = dateNorm.difference(cycleAnchor).inDays + 1;
         final journal = entry.value;
 
-        if (journal.isPeriodEnd || journal.flow?.toLowerCase() == 'none') {
+        if (journal.isPeriodEnd) {
           hasExplicitEnd = true;
           if (journal.isBleeding) {
+            // User bled on the end day — include it in the count
             explicitEndOffset = dayOffset;
           } else {
-            explicitEndOffset = dayOffset > 1 ? dayOffset - 1 : 1;
+            // User marked end on a day with no bleeding (e.g. flow = 'none').
+            // The LAST bleeding day was the previous day, so subtract 1.
+            // Guard: never go below 1.
+            explicitEndOffset = (dayOffset - 1).clamp(1, 14);
           }
         } else if (journal.isBleeding) {
           bleedingDays++;
@@ -292,8 +296,9 @@ class CycleCalculator {
     if (bleedingDays == 0) return safeFallback;
 
     // 2. Otherwise respect max logged bleeding day (e.g. 10 days) or fallback
-    final int maxObserved =
-        maxBleedingDayOffset > bleedingDays ? maxBleedingDayOffset : bleedingDays;
+    final int maxObserved = maxBleedingDayOffset > bleedingDays
+        ? maxBleedingDayOffset
+        : bleedingDays;
     return maxObserved > safeFallback ? maxObserved.clamp(2, 14) : safeFallback;
   }
 

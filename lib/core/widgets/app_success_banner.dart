@@ -7,10 +7,7 @@ import '../theme/app_text_styles.dart';
 class AppSuccessBanner extends StatelessWidget {
   final String message;
 
-  const AppSuccessBanner({
-    super.key,
-    required this.message,
-  });
+  const AppSuccessBanner({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {

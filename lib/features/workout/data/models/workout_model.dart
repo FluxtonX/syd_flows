@@ -111,7 +111,8 @@ class Workout {
 
     // `isPaid` is canonical. Treat any true value or isFree == false as paid
     // so no admin upload or legacy schema can accidentally unlock a paid video.
-    final isPaid = map['isPaid'] == true ||
+    final isPaid =
+        map['isPaid'] == true ||
         map['premium'] == true ||
         map['isPaid']?.toString() == 'true' ||
         map['premium']?.toString() == 'true' ||

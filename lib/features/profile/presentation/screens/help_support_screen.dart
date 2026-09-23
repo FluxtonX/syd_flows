@@ -72,13 +72,20 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 36.0),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 24.0,
+                      vertical: 36.0,
+                    ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF9F2EB), // Soft beige card background
+                      color: const Color(
+                        0xFFF9F2EB,
+                      ), // Soft beige card background
                       borderRadius: AppRadius.r24,
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.wellnessBrown.withValues(alpha: 0.04),
+                          color: AppColors.wellnessBrown.withValues(
+                            alpha: 0.04,
+                          ),
                           blurRadius: 15,
                           offset: const Offset(0, 6),
                         ),
@@ -160,14 +167,12 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
             AnimatedPositioned(
               duration: const Duration(milliseconds: 350),
               curve: Curves.easeOutBack,
-              top: _showSuccessBanner 
-                  ? MediaQuery.of(context).padding.top + 12.0 
+              top: _showSuccessBanner
+                  ? MediaQuery.of(context).padding.top + 12.0
                   : -100.0,
               left: 16.0,
               right: 16.0,
-              child: Center(
-                child: AppSuccessBanner(message: _bannerMessage),
-              ),
+              child: Center(child: AppSuccessBanner(message: _bannerMessage)),
             ),
           ],
         ),

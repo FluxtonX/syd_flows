@@ -4,9 +4,9 @@ class AppColors {
   AppColors._();
 
   // Core Brand Colors
-  static const Color primary = Color(0xFF6366F1);      // Indigo/Purple vibe
-  static const Color secondary = Color(0xFFEC4899);    // Pink/Coral vibe
-  static const Color accent = Color(0xFF14B8A6);       // Emerald/Teal vibe
+  static const Color primary = Color(0xFF6366F1); // Indigo/Purple vibe
+  static const Color secondary = Color(0xFFEC4899); // Pink/Coral vibe
+  static const Color accent = Color(0xFF14B8A6); // Emerald/Teal vibe
 
   // Light Theme Colors
   static const Color lightBackground = Color(0xFFF8FAFC);
@@ -51,10 +51,14 @@ class AppColors {
   // Wellness Warm Theme Colors (For Splash/Onboarding)
   // Matches Figma design exactly
   static const Color wellnessCream = Color(0xFFFBF7F2); // Light cream mid-tone
-  static const Color wellnessPink = Color(0xFFFFB3D0);  // Soft pink
+  static const Color wellnessPink = Color(0xFFFFB3D0); // Soft pink
   static const Color wellnessBrown = Color(0xFF4B2E16); // Dark brown (text)
-  static const Color wellnessBeige = Color(0xFF7A5638); // Medium brown (dots/inactive)
-  static const Color wellnessGray = Color(0xFF7F7166);  // Muted gray-brown (subtitle)
+  static const Color wellnessBeige = Color(
+    0xFF7A5638,
+  ); // Medium brown (dots/inactive)
+  static const Color wellnessGray = Color(
+    0xFF7F7166,
+  ); // Muted gray-brown (subtitle)
   static const Color wellnessSalmon = Color(0xFFF0BAAE); // Salmon accent
 
   // 3-stop gradient from Figma: peach → cream → pink
@@ -91,11 +95,19 @@ class AppColors {
   static const Color systemNotificationIcon = Color(0xFF64748B);
 
   // Cycle Phase Colors matching Figma exactly
-  static const Color phaseMenstrual = Color(0xFFFE2C54);  // Coral Red/Pink (#FE2C54 matching Figma)
-  static const Color phaseFollicular = Color(0xFFFF94AF); // Soft Pink (#FF94AF matching Figma)
-  static const Color phaseLuteal = Color(0xFFE75084);     // Vibrant Rose/Magenta
-  static const Color phaseOvulation = Color(0xFFC291A4);  // Muted Mauve (#C291A4 matching Figma)
-  static const Color phaseBadgeBg = Color(0xFFFBE6D2);    // Phase Pill Background (#FBE6D2 matching Figma)
+  static const Color phaseMenstrual = Color(
+    0xFFFE2C54,
+  ); // Coral Red/Pink (#FE2C54 matching Figma)
+  static const Color phaseFollicular = Color(
+    0xFFFF94AF,
+  ); // Soft Pink (#FF94AF matching Figma)
+  static const Color phaseLuteal = Color(0xFFE75084); // Vibrant Rose/Magenta
+  static const Color phaseOvulation = Color(
+    0xFFC291A4,
+  ); // Muted Mauve (#C291A4 matching Figma)
+  static const Color phaseBadgeBg = Color(
+    0xFFFBE6D2,
+  ); // Phase Pill Background (#FBE6D2 matching Figma)
 
   // Gradient for "Log today" action button matching exact Figma properties
   static const List<Color> logTodayGradient = [
