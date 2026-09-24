@@ -34,11 +34,11 @@ class SetupFlowViewModel extends ChangeNotifier {
   List<String> get selectedGoals => _selectedGoals;
   List<String> get selectedEquipment => _selectedEquipment;
 
-  double get progress => (_currentStep + 1) / 7.0;
+  double get progress => (_currentStep + 1) / 4.0;
 
   // Navigation methods
   Future<void> nextStep(VoidCallback onFinish) async {
-    if (_currentStep < 6) {
+    if (_currentStep < 3) {
       _currentStep++;
       notifyListeners();
     } else {

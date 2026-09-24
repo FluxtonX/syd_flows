@@ -92,7 +92,7 @@ class _SetupFlowScreenState extends State<SetupFlowScreen> {
                           ),
                         ),
                         Text(
-                          '${_viewModel.currentStep + 1}/7',
+                          '${_viewModel.currentStep + 1}/4',
                           style: AppTextStyles.labelMedium.copyWith(
                             color: AppColors.wellnessGray,
                             fontWeight: FontWeight.bold,
@@ -236,18 +236,12 @@ class _SetupFlowScreenState extends State<SetupFlowScreen> {
   String _getStepTitle(int step) {
     switch (step) {
       case 0:
-        return 'Last period date';
-      case 1:
-        return 'Cycle length';
-      case 2:
-        return 'Period length';
-      case 3:
         return 'Fitness level';
-      case 4:
+      case 1:
         return 'Goals';
-      case 5:
+      case 2:
         return 'Equipment';
-      case 6:
+      case 3:
         return 'Privacy';
       default:
         return '';
@@ -258,18 +252,12 @@ class _SetupFlowScreenState extends State<SetupFlowScreen> {
   String _getStepSubtitle(int step) {
     switch (step) {
       case 0:
-        return 'When did your last period start? We use this to predict your current phase — not to start a cycle log. You can log your actual period anytime from the Cycle tab.';
-      case 1:
-        return 'Average days from one period to the next.';
-      case 2:
-        return 'How many days does your period usually last?';
-      case 3:
         return 'This helps us calibrate your sessions.';
-      case 4:
+      case 1:
         return 'Pick what matters most. Choose any.';
-      case 5:
+      case 2:
         return 'What do you have at home?';
-      case 6:
+      case 3:
         return ''; // Handled in privacy card itself
       default:
         return '';
@@ -280,68 +268,24 @@ class _SetupFlowScreenState extends State<SetupFlowScreen> {
   Widget _buildStepContent(int step) {
     switch (step) {
       case 0:
-        return FirstPeriodStep(
-          key: const ValueKey('Step1'),
-          selectedDate: _viewModel.lastPeriodStart,
-          onDateSelected: _viewModel.setLastPeriodStart,
-        );
-      case 1:
-        return SliderSelectionStep(
-          key: const ValueKey('Step2'),
-          value: _viewModel.cycleLength,
-          min: 15,
-          max: 45,
-          unitText: 'days',
-          onChanged: _viewModel.setCycleLength,
-          cardGradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.cycleLengthGradientTop, // Figma #F5E6D3 top
-              AppColors.cycleLengthGradientBottom, // Figma #FBF7F2 bottom
-            ],
-          ),
-          inactiveTrackColor: const Color(0xFFE6DACD),
-        );
-      case 2:
-        return SliderSelectionStep(
-          key: const ValueKey('Step3'),
-          value: _viewModel.periodLength,
-          min: 2,
-          max: 10,
-          unitText: 'days',
-          onChanged: _viewModel.setPeriodLength,
-          cardGradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              AppColors.periodLengthGradientTop, // Figma #F08AAE top
-              AppColors.periodLengthGradientBottom, // Figma #FFE1EC bottom
-            ],
-          ),
-          inactiveTrackColor: const Color(
-            0xFFFBF7F2,
-          ), // Figma #FBF7F2 inactive track
-        );
-      case 3:
         return FitnessLevelStep(
           key: const ValueKey('Step4'),
           selectedLevel: _viewModel.fitnessLevel,
           onLevelSelected: _viewModel.setFitnessLevel,
         );
-      case 4:
+      case 1:
         return GoalsStep(
           key: const ValueKey('Step5'),
           selectedGoals: _viewModel.selectedGoals,
           onGoalToggled: _viewModel.toggleGoal,
         );
-      case 5:
+      case 2:
         return EquipmentStep(
           key: const ValueKey('Step6'),
           selectedEquipment: _viewModel.selectedEquipment,
           onEquipmentToggled: _viewModel.toggleEquipment,
         );
-      case 6:
+      case 3:
         return const PrivacyStep(key: ValueKey('Step7'));
       default:
         return const SizedBox.shrink();

@@ -105,8 +105,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: IndexedStack(
                     index: _currentIndex,
                     children: [
-                      _buildTodayTab(),
-                      const CycleScreen(),
+                      // _buildTodayTab(),
+                      // const CycleScreen(),
                       const WorkoutScreen(),
                       const ProgressScreen(),
                       const ProfileScreen(),
@@ -315,7 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
         GestureDetector(
           onTap: () {
             setState(() {
-              _currentIndex = 4;
+              _currentIndex = 2;
             });
           },
           child: Row(
@@ -838,7 +838,7 @@ class _HomeScreenState extends State<HomeScreen> {
             GestureDetector(
               onTap: () {
                 setState(() {
-                  _currentIndex = 2; // Switch to Workouts tab
+                  _currentIndex = 0; // Switch to Workouts tab
                 });
               },
               behavior: HitTestBehavior.opaque,
@@ -1103,7 +1103,7 @@ class _HomeScreenState extends State<HomeScreen> {
             iconColor: AppColors.wellnessBrown,
             onTap: () {
               setState(() {
-                _currentIndex = 3; // Progress tab
+                _currentIndex = 1; // Progress tab
               });
             },
           ),

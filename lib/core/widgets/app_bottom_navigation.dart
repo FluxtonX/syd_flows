@@ -20,38 +20,31 @@ class AppBottomNavigation extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
 
     final backgroundColor = isDark ? AppColors.darkSurface : Colors.white;
-    
+
     // Pink border color from the mockup image
-    final borderColor = isDark 
-        ? AppColors.darkBorder 
+    final borderColor = isDark
+        ? AppColors.darkBorder
         : const Color(0xFFF5B5CD); // Solid pink border
-        
+
     final activeTextColor = isDark ? Colors.white : AppColors.wellnessBrown;
-    final inactiveTextColor = isDark 
-        ? AppColors.darkTextTertiary 
-        : AppColors.wellnessBrown.withValues(alpha: 0.6); // Muted brown for inactive
+    final inactiveTextColor = isDark
+        ? AppColors.darkTextTertiary
+        : AppColors.wellnessBrown.withValues(
+            alpha: 0.6,
+          ); // Muted brown for inactive
 
     final items = [
-      _BottomNavItem(
-        svgPath: AppAssets.navToday,
-        label: 'Today',
-      ),
-      _BottomNavItem(
-        svgPath: AppAssets.navCycle,
-        label: 'Cycle',
-      ),
-      _BottomNavItem(
-        svgPath: AppAssets.navWorkouts,
-        label: 'Workouts',
-      ),
-      _BottomNavItem(
-        svgPath: AppAssets.navProgress,
-        label: 'Progress',
-      ),
-      _BottomNavItem(
-        svgPath: AppAssets.navProfile,
-        label: 'Profile',
-      ),
+      // _BottomNavItem(
+      //   svgPath: AppAssets.navToday,
+      //   label: 'Today',
+      // ),
+      // _BottomNavItem(
+      //   svgPath: AppAssets.navCycle,
+      //   label: 'Cycle',
+      // ),
+      _BottomNavItem(svgPath: AppAssets.navWorkouts, label: 'Workouts'),
+      _BottomNavItem(svgPath: AppAssets.navProgress, label: 'Progress'),
+      _BottomNavItem(svgPath: AppAssets.navProfile, label: 'Profile'),
     ];
 
     final bottomPadding = MediaQuery.of(context).padding.bottom;
@@ -66,17 +59,14 @@ class AppBottomNavigation extends StatelessWidget {
         borderRadius: BorderRadius.circular(28.0),
         boxShadow: [
           BoxShadow(
-            color: isDark 
-                ? Colors.black.withValues(alpha: 0.4) 
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.4)
                 : AppColors.wellnessBrown.withValues(alpha: 0.06),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
         ],
-        border: Border.all(
-          color: borderColor,
-          width: 1.5,
-        ),
+        border: Border.all(color: borderColor, width: 1.5),
       ),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -133,7 +123,9 @@ class AppBottomNavigation extends StatelessWidget {
                               width: 22,
                               height: 22,
                               colorFilter: ColorFilter.mode(
-                                isSelected ? activeTextColor : inactiveTextColor,
+                                isSelected
+                                    ? activeTextColor
+                                    : inactiveTextColor,
                                 BlendMode.srcIn,
                               ),
                             ),
@@ -141,8 +133,12 @@ class AppBottomNavigation extends StatelessWidget {
                             Text(
                               item.label,
                               style: AppTextStyles.labelSmall.copyWith(
-                                color: isSelected ? activeTextColor : inactiveTextColor,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                                color: isSelected
+                                    ? activeTextColor
+                                    : inactiveTextColor,
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.w600,
                                 fontSize: 10.5,
                               ),
                               maxLines: 1,
@@ -167,8 +163,5 @@ class _BottomNavItem {
   final String svgPath;
   final String label;
 
-  _BottomNavItem({
-    required this.svgPath,
-    required this.label,
-  });
+  _BottomNavItem({required this.svgPath, required this.label});
 }

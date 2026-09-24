@@ -177,7 +177,7 @@ class _WorkoutDetailScreenState extends State<WorkoutDetailScreen> {
             ],
           ),
           bottomNavigationBar: AppBottomNavigation(
-            currentIndex: 2,
+            currentIndex: 0,
             onTap: (index) {
               Navigator.pop(context);
             },
