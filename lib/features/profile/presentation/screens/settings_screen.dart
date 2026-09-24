@@ -24,7 +24,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _pushNotifications = true;
   bool _dailyReminder = true;
   bool _isExporting = false;
-  int _selectedBottomTab = 4; // Profile tab
+  bool _isDeletingAccount = false;
+  int _selectedBottomTab = 2; // Profile tab
 
   Future<void> _deleteAccount() async {
     final confirmed = await showDialog<bool>(
@@ -48,25 +49,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (confirmed != true || !mounted) return;
 
+    setState(() {
+      _isDeletingAccount = true;
+    });
+
     try {
       await AuthService.instance.deleteCurrentAccount();
       if (!mounted) return;
       Navigator.of(context).pushNamedAndRemoveUntil('/auth', (_) => false);
     } catch (error) {
       if (!mounted) return;
-      final message = error.toString().contains('requires-recent-login')
-          ? 'For security, please log out, sign in again, and retry account deletion.'
-          : 'We could not delete your account. Please try again.';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.wellnessPinkText,
-        ),
+
+      final isRecentLoginRequired = error.toString().contains(
+        'requires-recent-login',
       );
+
+      if (isRecentLoginRequired) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Session expired. Please log in again to securely delete your account.',
+            ),
+            backgroundColor: AppColors.wellnessPinkText,
+          ),
+        );
+        // Professionally log out the user and restart the app to the auth screen
+        await AuthService.instance.signOut();
+        if (!mounted) return;
+        Navigator.of(context).pushNamedAndRemoveUntil('/auth', (_) => false);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'We could not delete your account. Please try again.',
+            ),
+            backgroundColor: AppColors.wellnessPinkText,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isDeletingAccount = false;
+        });
+      }
     }
   }
 
-  
   Future<void> _clearCycleData() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -113,7 +142,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-Future<void> _exportCycleData() async {
+  Future<void> _exportCycleData() async {
     final user = AuthService.instance.currentUser;
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -315,29 +344,28 @@ Future<void> _exportCycleData() async {
                           );
                         },
                       ),
-                      Divider(
-                        color: AppColors.wellnessBrown.withValues(alpha: 0.06),
-                        height: 1.0,
-                        indent: 16.0,
-                        endIndent: 16.0,
-                      ),
-                      _buildNavigationRow(
-                        title: _isExporting
-                            ? 'Exporting cycle data...'
-                            : 'Export Cycle Data (CSV)',
-                        onTap: _isExporting ? () {} : _exportCycleData,
-                      ),
-                      Divider(
-                        color: AppColors.wellnessBrown.withValues(alpha: 0.06),
-                        height: 1.0,
-                        indent: 16.0,
-                        endIndent: 16.0,
-                      ),
-                      _buildNavigationRow(
-                        title: 'Clear Cycle Data',
-                        onTap: _clearCycleData,
-                      ),
-
+                      // Divider(
+                      //   color: AppColors.wellnessBrown.withValues(alpha: 0.06),
+                      //   height: 1.0,
+                      //   indent: 16.0,
+                      //   endIndent: 16.0,
+                      // ),
+                      // _buildNavigationRow(
+                      //   title: _isExporting
+                      //       ? 'Exporting cycle data...'
+                      //       : 'Export Cycle Data (CSV)',
+                      //   onTap: _isExporting ? () {} : _exportCycleData,
+                      // ),
+                      // Divider(
+                      //   color: AppColors.wellnessBrown.withValues(alpha: 0.06),
+                      //   height: 1.0,
+                      //   indent: 16.0,
+                      //   endIndent: 16.0,
+                      // ),
+                      // _buildNavigationRow(
+                      //   title: 'Clear Cycle Data',
+                      //   onTap: _clearCycleData,
+                      // ),
                     ],
                   ),
                 ),
@@ -464,7 +492,7 @@ Future<void> _exportCycleData() async {
 
                 // 3. Delete Account Card matching Figma
                 GestureDetector(
-                  onTap: _deleteAccount,
+                  onTap: _isDeletingAccount ? null : _deleteAccount,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 20.0,
@@ -483,14 +511,27 @@ Future<void> _exportCycleData() async {
                         ),
                       ],
                     ),
-                    child: Text(
-                      'Delete account',
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        color: const Color(0xFFC8455B),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 16.0,
-                      ),
-                    ),
+                    child: _isDeletingAccount
+                        ? const Center(
+                            child: SizedBox(
+                              height: 18.0,
+                              width: 18.0,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.0,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Color(0xFFC8455B),
+                                ),
+                              ),
+                            ),
+                          )
+                        : Text(
+                            'Delete account',
+                            style: AppTextStyles.bodyMedium.copyWith(
+                              color: const Color(0xFFC8455B),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16.0,
+                            ),
+                          ),
                   ),
                 ),
                 const SizedBox(height: 24.0),
